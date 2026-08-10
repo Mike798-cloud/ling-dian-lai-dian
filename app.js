@@ -1,67 +1,340 @@
 (()=>{
-const D=window.ZERO_DATA, SAVE='zero-call-save-v1';
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+'use strict';
+const D=window.ZERO_DATA;
+const SAVE='zero-call-save-v2';
+const LEGACY_SAVE='zero-call-save-v1';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const initial=()=>({stage:0,solved:[],facts:[],notes:[],bookmarks:[],viewed:[],hints:{},peopleViewed:[],completedSides:[],eggs:[],searchHistory:[],privacy:null,ending:null,finalAnswers:{},audioSeen:false,started:Date.now()});
-let S=initial();
-const apps=[['archive','硬盘目录','节目备份与损坏文件',0],['search','临江搜索','跨站关键词检索',1],['radio','FM93.7官网','节目表、人员与旧公告',1],['forum','临江生活论坛','132条生活帖与旧讨论',1],['phone','电话维护查询','公话线路与交换区',1],['news','临江新闻中心','新闻历史版本',2],['tower','旧塔设备系统','T1—T7与检修记录',2],['oa','电台内部OA','设备、人员与日志',3],['lab','法医/技术检验','死因与设备时间',3],['mail','调查请求箱','人物补充核验，游戏内模拟',4]];
+const norm=s=>String(s||'').toLowerCase().replace(/[\s·_\-—，。、“”‘’：:；;（）()\/\\？?！!]+/g,'');
+
+const apps=[
+  ['archive','硬盘目录','两份录音与节目备份',0],
+  ['search','临江搜索','缓存搜索与旧链接',0],
+  ['radio','FM93.7官网','节目、人员与旧公告',0],
+  ['forum','临江生活论坛','132条城市生活缓存',0],
+  ['phone','电信维护镜像','固定线路与交换区',1],
+  ['news','新闻历史库','同一事件的多个版本',2],
+  ['tower','旧塔设备系统','T1—T7与封存记录',2],
+  ['oa','内部OA镜像','门禁、供电与制作日志',3],
+  ['lab','检验副本','法医与电气复核',3],
+  ['mail','调查请求箱','人物双来源核验',4]
+];
 const appMap=Object.fromEntries(apps.map(a=>[a[0],a]));
 const panels={home,notes,bookmarks,people,timeline,final};
-function save(){localStorage.setItem(SAVE,JSON.stringify(S));renderShell();}
-function load(){try{const x=JSON.parse(localStorage.getItem(SAVE));if(x){S=Object.assign(initial(),x);if(!Array.isArray(S.completedSides))S.completedSides=[];if(!Array.isArray(S.eggs))S.eggs=[];if(!Array.isArray(S.searchHistory))S.searchHistory=[];return true}}catch(e){}return false}
-function reset(){localStorage.removeItem(SAVE);S=initial();location.reload()}
+const initiallyDiscovered=['archive','search','radio','forum'];
+
+function initial(){return {
+  version:2,stage:0,solved:[],facts:[],notes:[],bookmarks:[],viewed:[],hints:{},
+  peopleViewed:[],completedSides:[],eggs:[],searchHistory:[],privacy:null,ending:null,
+  finalAnswers:{},audioSeen:false,started:Date.now(),discoveredApps:[...initiallyDiscovered],
+  introSeen:false,activeApp:'home',freshApps:[...initiallyDiscovered],sideDrafts:{},finalAttempts:0
+};}
+let S=initial();
+
+function migrate(x){
+  const base=initial();
+  const out=Object.assign(base,x||{});
+  ['solved','facts','notes','bookmarks','viewed','peopleViewed','completedSides','eggs','searchHistory'].forEach(k=>{if(!Array.isArray(out[k]))out[k]=[];});
+  if(!out.hints||typeof out.hints!=='object')out.hints={};
+  if(!out.finalAnswers||typeof out.finalAnswers!=='object')out.finalAnswers={};
+  if(!out.sideDrafts||typeof out.sideDrafts!=='object')out.sideDrafts={};
+  if(!Array.isArray(out.discoveredApps)){
+    out.discoveredApps=[...initiallyDiscovered];
+    apps.filter(a=>a[3]<=Number(out.stage||0)).forEach(a=>{if(!out.discoveredApps.includes(a[0]))out.discoveredApps.push(a[0]);});
+  }
+  if(!Array.isArray(out.freshApps))out.freshApps=[];
+  out.version=2;
+  return out;
+}
+function save(render=true){localStorage.setItem(SAVE,JSON.stringify(S));if(render)renderShell();}
+function load(){
+  for(const key of [SAVE,LEGACY_SAVE]){
+    try{const x=JSON.parse(localStorage.getItem(key));if(x){S=migrate(x);if(key===LEGACY_SAVE)localStorage.setItem(SAVE,JSON.stringify(S));return true;}}catch(e){}
+  }
+  return false;
+}
+function reset(){localStorage.removeItem(SAVE);localStorage.removeItem(LEGACY_SAVE);S=initial();location.reload();}
 function addFact(f){if(f&&!S.facts.includes(f)){S.facts.push(f);S.notes.unshift({t:new Date().toLocaleTimeString('zh-CN',{hour12:false}),text:f});}}
-function mark(v){if(!S.viewed.includes(v)){S.viewed.push(v);localStorage.setItem(SAVE,JSON.stringify(S));renderShell();}}
-function stageFromSolved(){let n=S.solved.length;let target=n>=15?7:n>=14?6:n>=12?5:n>=10?4:n>=7?3:n>=5?2:n>=2?1:0;if(target>S.stage)S.stage=target;}
+function mark(v){if(!S.viewed.includes(v))S.viewed.push(v);S.activeApp=v;save(false);renderShell();}
+function stageFromSolved(){const n=S.solved.length;const target=n>=15?7:n>=14?6:n>=12?5:n>=10?4:n>=7?3:n>=5?2:n>=2?1:0;if(target>S.stage)S.stage=target;}
 function currentPuzzle(){return D.puzzles.find(x=>!S.solved.includes(x.id)&&x.stage<=S.stage)||D.puzzles.find(x=>!S.solved.includes(x.id));}
-function renderShell(){if($('#game').classList.contains('hidden'))return;stageFromSolved();const stages=['阶段0 · 找出47秒','阶段1 · 追匿名电话','阶段2 · 2003七码事故','阶段3 · 推翻触电意外','阶段4 · 谁都在撒谎','阶段5 · 重建42分钟','阶段6 · 恢复47秒','阶段7 · 终局卷宗'];$('#stageText').textContent=stages[S.stage];$('#progressBar').style.width=(S.solved.length/D.puzzles.length*100)+'%';$('#solveText').textContent=`推理 ${S.solved.length}/${D.puzzles.length} · 人物核验 ${S.completedSides.length}/7`;$('#apps').innerHTML=apps.map(a=>{const locked=S.stage<a[3],fresh=!locked&&!S.viewed.includes(a[0]);return `<button class="app-btn ${locked?'locked':''}" data-app="${a[0]}" ${locked?'disabled':''} title="${locked?'完成前一阶段后开放':'打开'+a[1]}"><b>${locked?'锁':a[3]+1}</b><span>${a[1]}${fresh?'<em class="badge-new">新</em>':''}<small>${locked?'完成前一阶段后开放':a[2]}</small></span></button>`}).join('');$$('[data-app]').forEach(b=>b.onclick=()=>openApp(b.dataset.app));renderGoal();}
-function renderGoal(){const p=currentPuzzle();let html=`<div class="goal-box"><h3>当前目标</h3><p>${p?esc(p.title+'：'+p.prompt):'主要推理已经完成，整理终局卷宗。'}</p></div>`;if(p){const leads=D.leads?.[p.id]||[];html+=`<div class="goal-box"><h3>调查方向 <span class="soft">不是答案</span></h3>${leads.map(l=>`<button class="lead-btn" data-lead="${esc(l.app)}"><b>${esc(l.label)}</b><small>${esc(l.why)}</small></button>`).join('')||'<p>先回看已确认事实，寻找尚未被解释的矛盾。</p>'}</div>`}html+=`<div class="goal-box"><h3>调查状态</h3><p>已确认事实 ${S.facts.length} · 收藏 ${S.bookmarks.length} · 人物核验 ${S.completedSides.length}/7 · 城市彩蛋 ${S.eggs.length}/8</p></div>`;html+=`<div class="goal-box"><h3>已确认事实</h3><p>${S.facts.slice(0,5).map(esc).join('<br>')||'尚无'}</p></div>`;$('#goal').innerHTML=html;$$('[data-lead]').forEach(b=>b.onclick=()=>routeTo(b.dataset.lead));}
+function appAvailable(id){const a=appMap[id];return !!a&&S.stage>=a[3];}
+function appDiscovered(id){return S.discoveredApps.includes(id);}
+function discoverApp(id,open=false){
+  if(!appMap[id]||!appAvailable(id))return false;
+  const isNew=!S.discoveredApps.includes(id);
+  if(isNew){S.discoveredApps.push(id);S.freshApps.push(id);save(false);toast(`你从缓存和旧链接里找到了一个新的入口：${appMap[id][1]}。`);}
+  if(open)setTimeout(()=>openApp(id),isNew?250:0);
+  renderShell();return true;
+}
+function stageLabel(){return ['01 · 录音裂缝','02 · 雨夜来电','03 · 十六年前','04 · 旧塔死因','05 · 每个人的谎言','06 · 四十二分钟','07 · 恢复四十七秒','08 · 结案'][S.stage];}
+
+function renderShell(){
+  if(!$('#game')||$('#game').classList.contains('hidden'))return;
+  stageFromSolved();
+  $('#stageText').textContent=stageLabel();
+  $('#progressBar').style.width=(S.solved.length/D.puzzles.length*100)+'%';
+  $('#solveText').textContent=`推理 ${S.solved.length}/${D.puzzles.length} · 人物核验 ${S.completedSides.length}/7`;
+  const visible=apps.filter(a=>appDiscovered(a[0])&&appAvailable(a[0]));
+  $('#apps').innerHTML=`<div class="dock-label">已发现的入口</div><div class="dock-scroll">${visible.map(a=>{
+    const fresh=S.freshApps.includes(a[0]),active=S.activeApp===a[0];
+    return `<button class="app-chip ${fresh?'fresh':''} ${active?'active':''}" data-app="${a[0]}"><span>${esc(a[1])}</span><small>${esc(a[2])}</small>${fresh?'<em>新</em>':''}</button>`;
+  }).join('')}</div><button class="dock-search" data-app="search">＋ 从缓存寻找更多入口</button>`;
+  $$('[data-app]').forEach(b=>b.onclick=()=>openApp(b.dataset.app));
+  $('#resourceStatus').title=`已发现 ${visible.length}/${apps.length} 个调查入口。未发现的系统不会提前显示。`;
+}
 function routeTo(id){if(panels[id])return panels[id]();if(appMap[id])return openApp(id);}
-function conceptsHTML(){const arr=(D.concepts||[]).filter(c=>S.solved.includes(c.after));if(!arr.length)return '';return `<div class="concept-wrap"><h3>已经厘清的概念</h3>${arr.map(c=>`<div class="card concept"><div class="kicker">概念回收</div><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p></div>`).join('')}</div>`;}
-function home(){mark('home');$('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/studio.jpg" alt="FM93.7深夜直播间"><div class="shade"></div><div class="copy"><div class="kicker">CASE LJ-2010-0821</div><h2>被剪掉的47秒</h2><p>2010年8月21日，《零点来电》主持人江岚死于旧广播中继塔。十六年后，两份节目录音的长度第一次出现矛盾。</p></div></div><div class="grid"><div class="card"><h3>调查规则</h3><p>不同网站都可能留下同一件事的不同版本。卡住时先看右侧“调查方向”；它只告诉你去哪里找，不会替你得出结论。</p></div><div class="card"><h3>当前档案</h3><p>事实 ${S.facts.length} 条 · 收藏 ${S.bookmarks.length} 个 · 已查看人物 ${S.peopleViewed.length}/8 · 人物核验 ${S.completedSides.length}/7</p><p class="small">论坛中另有8条非主线城市记忆，找到不会影响结局，但会补全人物。</p></div></div>${conceptsHTML()}${puzzleList()}`;bindPuzzles();}
-function puzzleList(){let ps=D.puzzles.filter(p=>p.stage<=S.stage);return '<div style="margin-top:18px">'+ps.map(p=>puzzleHTML(p)).join('')+'</div>'}
-function puzzleHTML(p){let done=S.solved.includes(p.id);return `<div class="card puzzle ${done?'solved':''}" id="${p.id}"><div class="kicker">${done?'已确认':'待推理'} · ${esc(p.title)}</div><h3>${esc(p.prompt)}</h3>${done?`<div class="status ok">结论：${esc(p.answer)}</div>`:`<div class="options">${p.options.map(o=>`<label><input type="radio" name="${p.id}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div><button data-solve="${p.id}" style="margin-top:10px">提交推理</button>`}</div>`}
-function bindPuzzles(){$$('[data-solve]').forEach(b=>b.onclick=()=>solve(b.dataset.solve));}
-function solve(id){let p=D.puzzles.find(x=>x.id===id),sel=$(`input[name="${id}"]:checked`);if(!sel)return toast('先选择一个结论。');if(sel.value!==p.answer)return toast('这套解释仍有未说明的事实。右侧“调查方向”可以告诉你应该回哪个系统核验。',false);const before=S.stage;S.solved.push(id);p.facts.forEach(addFact);stageFromSolved();save();let extra=S.stage>before?`<p class="unlock-note">新的调查入口已经开放。左侧带“新”标记的系统可以继续查看。</p>`:'';showModal(`<h3>推理成立</h3><p>${esc(p.answer)}</p>${extra}`);home();}
-function toast(msg,ok=true){showModal(`<h3>${ok?'记录已更新':'推理未闭合'}</h3><p>${esc(msg)}</p>`)}
-function openApp(id){const meta=appMap[id];if(meta&&S.stage<meta[3])return toast(`${meta[1]}尚未开放。先完成当前阶段的推理。`,false);mark(id);({archive,search,radio,forum,phone,news,tower,oa,lab,mail}[id]||home)();}
-function archive(){let publicLen='02:14:09',autoLen='02:14:56';$('#view').innerHTML=`<div class="kicker">HDD / PROGRAM / 20100821</div><h2>硬盘目录</h2><div class="grid"><div class="card"><img class="evidence-img" src="assets/images/evidence_tape.jpg" alt="公开版录音带档案"><h3>零点来电_20100821_public.mp3</h3><p>公开归档长度：${publicLen}</p><button data-bm="公开版录音">收藏</button></div><div class="card"><img class="evidence-img" src="assets/images/evidence_transcript.jpg" alt="自动备份转录"><h3>AUTO_20100821_0000.wav</h3><p>自动备份长度：${autoLen}</p><button data-bm="自动备份">收藏</button></div></div><div class="card"><h3>转录比较</h3><p>公开版在江岚说“今天的节目就到这里”之前直接跳转；自动备份波形在同一位置多出一段连续语音，但文件内容尚未恢复。</p></div>${puzzleList()}`;bindPuzzles();bindBM();}
-function norm(s){return String(s||'').toLowerCase().replace(/[\s·_\-—，。、“”‘’：:（）()\/\\]+/g,'');}
-function expandQuery(raw){let q=norm(raw),terms=[q];for(const [key,vals] of Object.entries(D.searchAliases||{})){let group=[key,...vals].map(norm);if(group.some(v=>v&&q.includes(v))||group.some(v=>q&&v.includes(q)))terms.push(...group)}return [...new Set(terms.filter(Boolean))];}
-function searchDataset(){return [...D.forum.map(x=>({title:x.title,body:x.body,src:'临江生活论坛',egg:x.egg||false})),{title:'FM93.7 2009周年庆纪念品',body:'银灰色防雨外套仅向在职员工发放，每人一件。',src:'FM93.7官网'},{title:'2003-08-17 无码头风险通报草稿',body:'23:41已接到六码头工作人员风险报告。',src:'临江新闻历史库'},{title:'旧塔设备维修费用表',body:'T7电缆、转接面板、隔离门，2008封存。',src:'设备系统'},...D.people.map(p=>({title:p.name+'｜'+p.role,body:p.public,src:'人物公开档案'}))];}
-function scoreItem(x,terms){let t=norm(x.title),b=norm(x.body),s=norm(x.src),score=0;for(const k of terms){if(t.includes(k))score+=5;if(b.includes(k))score+=2;if(s.includes(k))score+=1}return score;}
-function currentSearchSuggestions(){const p=currentPuzzle();const leads=D.leads?.[p?.id]||[];return leads.map(x=>x.label).slice(0,2);}
-function search(){const history=S.searchHistory.slice(0,6);$('#view').innerHTML=`<h2>临江搜索</h2><div class="search"><input id="q" placeholder="可输入人名、地点、事件或同义说法"><button id="go">搜索</button></div>${history.length?`<div class="history">最近搜索：${history.map(q=>`<button data-requery="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}<div id="results" class="card"><p>支持同义词和包含匹配，不需要猜唯一关键词。例如“公用电话/电话亭/公话”会被视为同一方向。</p></div>`;const run=raw=>{let q=raw.trim();if(!q)return;S.searchHistory=[q,...S.searchHistory.filter(x=>x!==q)].slice(0,12);localStorage.setItem(SAVE,JSON.stringify(S));const terms=expandQuery(q),arr=searchDataset().map(x=>({...x,score:scoreItem(x,terms)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);$('#results').innerHTML=arr.length?arr.slice(0,24).map(x=>`<div class="forum-post"><h4>${esc(x.title)}</h4><small>${esc(x.src)} · 匹配度 ${x.score}</small><p>${esc(x.body)}</p><button data-bm="${esc(x.title)}" ${x.egg?'data-egg="'+esc(x.title)+'"':''}>收藏</button></div>`).join(''):`<div><p>没有直接结果。先减少关键词，或者换成人名/地点/事件中的一个核心词。</p><p class="small">当前调查方向可能涉及：${currentSearchSuggestions().map(esc).join(' / ')||'回看已确认事实'}</p></div>`;bindBM();};$('#go').onclick=()=>run($('#q').value);$('#q').onkeydown=e=>{if(e.key==='Enter')run($('#q').value)};$$('[data-requery]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.requery;run(b.dataset.requery)});}
-function radio(){$('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/studio.jpg" alt="FM93.7直播间"><div class="shade"></div><div class="copy"><div class="kicker">FM93.7</div><h2>临江广播</h2><p>节目表、人员通讯录、周年庆与旧公告镜像。</p></div></div><div class="grid"><div class="card"><h3>2009周年庆</h3><p>纪念品：银灰防雨外套。发放范围：在职员工，每人一件，不公开销售。</p><button data-bm="FM93.7员工雨衣">收藏</button></div><div class="card"><h3>《零点来电》</h3><p>主持：江岚　制作：陆沉　热线初筛：秦悦</p><p>2010-08-21节目于00:31左右提前结束。</p></div></div><div class="card"><h3>听众留言摘录</h3><p>“江岚不会故意吓人，她更喜欢让来电者把话说完。”</p><p>“陆沉有一次把片尾卡带装反，江岚笑到播不了广告。”</p></div>`;bindBM();}
-function forum(){let posts=D.forum,page=0,filtered=posts;$('#view').innerHTML=`<h2>临江生活论坛</h2><p>共${posts.length}条缓存主题。绝大多数只是生活记录，少量帖子会补全城市与人物。</p><div class="search"><input id="fq" placeholder="搜索标题、正文、标签、作者"><button id="fgo">筛选</button></div><div class="forum-tools"><button id="prevForum">上一页</button><span id="forumPage"></span><button id="nextForum">下一页</button></div><div id="flist"></div>`;const draw=()=>{let pages=Math.max(1,Math.ceil(filtered.length/30));page=Math.max(0,Math.min(page,pages-1));$('#forumPage').textContent=`第 ${page+1}/${pages} 页 · ${filtered.length}条`;const arr=filtered.slice(page*30,page*30+30);$('#flist').innerHTML=arr.map(x=>`<div class="card forum-post"><h4>${esc(x.title)}</h4><small>${esc(x.date)} · ${esc(x.author)}</small><p>${esc(x.body)}</p>${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<div><button data-bm="论坛：${esc(x.title)}" ${x.egg?'data-egg="'+esc(x.title)+'"':''}>收藏</button></div></div>`).join('')||'<div class="card">没有匹配帖子。试试减少关键词。</div>';bindBM();$('#prevForum').disabled=page===0;$('#nextForum').disabled=page>=pages-1;};draw();$('#fgo').onclick=()=>{let q=norm($('#fq').value);let terms=expandQuery(q);filtered=q?posts.filter(x=>scoreItem({title:x.title,body:x.body,src:x.tags.join(' ')+x.author},terms)>0):posts;page=0;draw();};$('#fq').onkeydown=e=>{if(e.key==='Enter')$('#fgo').click()};$('#prevForum').onclick=()=>{page--;draw()};$('#nextForum').onclick=()=>{page++;draw()};}
-function phone(){$('#view').innerHTML=`<h2>电话维护查询</h2><div class="doc"><h3>临江市固定终端编号说明</h3><p><b>LJ-04-117</b></p><p>LJ＝临江市域；04＝第四交换区；117＝区内终端编号。</p><p>2009-11维护备注：北门公话亭外壳拆除，原117线路临时转接至毗邻24小时便利店，数据库地址待更新。</p></div><img class="evidence-img" src="assets/images/evidence_phone.jpg" alt="117电话线路维护单"><button data-bm="LJ-04-117维护单">收藏</button>`;bindBM();}
-function news(){$('#view').innerHTML=`<h2>临江新闻历史版本</h2><div class="grid"><div class="doc"><h3>V1采访草稿</h3><p>2003-08-17 23:41，编辑部接到六码头工作人员风险报告。</p><p>23:47，FM93.7出现未经确认的“停止发船”警告。</p></div><div class="doc"><h3>V3公开版</h3><p>2003-08-18 00:23，六码头事故发生后，相关部门接报并处置。</p><p>此前广播内容被认定为误播。</p></div></div><div class="card"><p>历史CMS账号 <code>LQEDITOR</code> 为新闻中心公共编辑账号，并不能直接对应梁启个人。</p><img class="evidence-img" src="assets/images/evidence_news.jpg" alt="旧新闻稿版本比较"><button data-bm="2003新闻V1/V3差异">收藏</button></div>`;bindBM();}
-function tower(){$('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/tower.jpg" alt="暴雨中的旧广播中继塔"><div class="shade"></div><div class="copy"><div class="kicker">OLD RELAY SITE</div><h2>旧广播中继塔</h2><p>维修表存在T7，但公开结构图只显示T1—T6。</p></div></div><div class="grid"><div class="card"><img class="evidence-img" src="assets/images/evidence_map.jpg" alt="旧塔结构图"><h3>T7旧转接室</h3><p>2008改造记录：T7与设备间之间的维护口以水泥永久封闭。</p></div><div class="card"><img class="evidence-img" src="assets/images/relay7.jpg" alt="T7封闭维护口现场"><h3>现场复核</h3><p>2010照片可见封层完整、无新开凿痕迹，因此不能用“暗道逃生”解释密室。</p></div></div>${S.solved.includes('p7')?'<div class="card concept"><h3>术语说明：七码 / T7</h3><p>“七码”首先是老技术人员对第7号转接标记的口头简称，并不是组织、论坛或灵异称呼。2003年秦川借T7接入线路后，这个技术名才与那次警告绑定。</p></div>':''}`;}
-function oa(){$('#view').innerHTML=`<h2>电台内部OA · 离线镜像</h2><div class="grid"><div class="card"><h3>门禁控制器</h3><img class="evidence-img" src="assets/images/evidence_gate.jpg" alt="门禁同步失败日志"><p>00:00 NTP SYNC FAIL。控制器在断网后保持旧偏差：<b>-11:00</b>。</p></div><div class="card"><h3>发电机</h3><img class="evidence-img" src="assets/images/evidence_power.jpg" alt="备用发电机日志"><p>00:48备用回路启动；01:11设备间高压支路恢复。</p></div></div>`;}
-function lab(){$('#view').innerHTML=`<h2>法医 / 技术检验</h2><div class="grid"><div class="card"><img class="evidence-img" src="assets/images/evidence_autopsy.jpg" alt="完整法医工作底稿"><h3>完整法医工作底稿</h3><p>推定死亡：00:54—01:03。右手电击损伤存在，但“窒息可能无法排除”。血中镇静剂不足致死。</p></div><div class="card"><h3>电气复核</h3><p>设备间危险电压直到01:11恢复。</p><p>因此电击更可能发生在死亡以后，用于制造事故现场。</p></div></div>`;}
-function mail(){const inv=D.sideInvestigations||[];$('#view').innerHTML=`<h2>调查请求箱</h2><p>所有请求均在游戏内部模拟。它们用于核验人物为什么撒谎，不会要求真实发邮件，也不会形成主线单点故障。</p>${inv.map(m=>{let available=S.stage>=m.stage,done=S.completedSides.includes(m.id);return `<div class="card side-card ${done?'done':''}"><div class="kicker">${done?'已核验':available?'可核验':'尚未开放'} · ${esc(m.person)}</div><h3>${esc(m.title)}</h3>${available?`<p>${esc(m.body)}</p>${done?`<div class="status ok">${esc(m.fact)}</div>`:`<button data-side="${m.id}">核验并记入人物档案</button>`}`:`<p>需要推进到阶段${m.stage}后，相关材料才会进入数字化档案。</p>`}</div>`}).join('')}`;$$('[data-side]').forEach(b=>b.onclick=()=>completeSide(b.dataset.side));}
-function completeSide(id){const m=D.sideInvestigations.find(x=>x.id===id);if(!m||S.stage<m.stage)return;if(!S.completedSides.includes(id))S.completedSides.push(id);addFact(m.fact);save();showModal(`<h3>${esc(m.person)} · 核验完成</h3><p>${esc(m.fact)}</p><p class="small">这条核验解释的是“为什么撒谎”，不自动证明任何人无罪或有罪。</p>`);mail();}
-function people(){$('#view').innerHTML=`<h2>人物档案</h2><p>点开人物只代表“看过公开资料”；只有完成调查请求，才会标记为“已核验”。</p><div class="people-grid">${D.people.map(p=>{const done=S.completedSides.includes(p.id),victim=p.id==='jianglan';return `<div class="person-card" data-person="${p.id}"><img src="assets/images/${p.images[0]}" alt="${esc(p.name)}"><div><b>${p.name}</b><small>${p.role}</small><span class="person-state ${done?'done':''}">${victim?'案件核心人物':done?'已核验':'待核验'}</span></div></div>`}).join('')}</div>`;$$('[data-person]').forEach(x=>x.onclick=()=>personDetail(x.dataset.person));}
-function personDetail(id){let p=D.people.find(x=>x.id===id);if(!S.peopleViewed.includes(id))S.peopleViewed.push(id);localStorage.setItem(SAVE,JSON.stringify(S));const inv=D.sideInvestigations.find(x=>x.id===id),done=S.completedSides.includes(id),victim=id==='jianglan';$('#view').innerHTML=`<button id="backPeople">← 返回人物</button><div class="person-detail"><div><img src="assets/images/${p.images[0]}" alt="${esc(p.name)}"></div><div><div class="kicker">${p.role}</div><h2>${p.name}</h2><p>${p.public}</p>${victim?`<div class="card"><h3>当前已知</h3><p>${p.secret}</p><p>${p.lie}</p></div>`:done?`<div class="card"><h3>核验完成</h3><p><b>隐藏事实：</b>${p.secret}</p><p><b>其谎言真正指向：</b>${p.lie}</p></div>`:`<div class="card"><h3>尚未核验</h3><p>公开资料不能证明这个人为什么撒谎。${inv&&S.stage>=inv.stage?'调查请求箱已有可核验材料。':'继续推进主线后，会出现针对性调查材料。'}</p>${inv&&S.stage>=inv.stage?'<button id="goSide">前往调查请求箱</button>':''}</div>`}<div class="grid">${p.images.slice(1).map(i=>`<img class="evidence-img" src="assets/images/${i}" alt="${esc(p.name)}相关档案照片">`).join('')}</div></div></div>`;$('#backPeople').onclick=people;if($('#goSide'))$('#goSide').onclick=mail;}
-function timeline(){$('#view').innerHTML=`<h2>42分钟时间草稿</h2><p>系统只帮助可视化，不自动给出唯一答案。注意每个记录使用的“时钟来源”。</p>${[['00:31','节目提前结束，江岚离开直播间'],['00:34','何闻计价小票：江岚上车'],['00:42','陆沉最后一条可核实台内记录'],['00:54—01:03','法医推定死亡窗口'],['00:53（门禁）','门禁控制器记录——注意校时状态'],['00:58（相机）','陈屿照片拍到旧塔灯光'],['01:11','设备间危险电压恢复']].map(x=>`<div class="timeline-row"><div class="time">${x[0]}</div><div class="card">${x[1]}</div></div>`).join('')}<div class="card"><h3>时间源可靠性</h3><p>广播/相机等独立时钟可以互相校验；门禁控制器当晚出现同步失败，不能直接把显示值当真实时间。</p><img class="evidence-img" src="assets/images/evidence_gate.jpg" alt="门禁校时状态"></div>`;}
-function notes(){$('#view').innerHTML=`<h2>调查笔记</h2><p>系统只记录已经确认的事实，不替玩家生成结论。</p>${conceptsHTML()}${S.notes.map(n=>`<div class="note"><small>${esc(n.t)}</small><div>${esc(n.text)}</div></div>`).join('')||'<div class="card">尚无已确认事实。</div>'}`;}
-function bookmarks(){$('#view').innerHTML=`<h2>收藏</h2><div class="card"><p>收藏用于回看跨站线索。城市彩蛋进度：<b>${S.eggs.length}/8</b></p></div>${S.bookmarks.map(x=>`<div class="card">☆ ${esc(x)}</div>`).join('')||'<div class="card">你可以在网页和证物上点击“收藏”。</div>'}`;}
-function bindBM(){$$('[data-bm]').forEach(b=>b.onclick=()=>{if(!S.bookmarks.includes(b.dataset.bm))S.bookmarks.push(b.dataset.bm);let egg=b.dataset.egg;if(egg&&!S.eggs.includes(egg))S.eggs.push(egg);save();showModal(`<h3>${egg?'发现城市记忆':'已收藏'}</h3><p>${esc(b.dataset.bm)}</p>${egg?`<p class="small">这是非主线彩蛋 ${S.eggs.length}/8。它不会阻断流程，只补全人物和临江这座城市。</p>`:''}`)});}
-function hint(){let p=currentPuzzle();if(!p)return toast('主线推理已完成。');let n=Math.min((S.hints[p.id]||0)+1,3);S.hints[p.id]=n;save();const leads=(D.leads?.[p.id]||[]).map(x=>x.label).join(' / ');showModal(`<div class="kicker">${esc(p.title)} · ${n}/3级提示</div><h3>调查提示</h3><p>${esc(p.hints[n-1])}</p>${n===1&&leads?`<p class="small">可以优先查看：${esc(leads)}</p>`:''}${n<3?'<p class="small">再次点击“提示”可获得更具体的方向。</p>':'<p class="small">你已使用该题的三级直接提示；这不会卡结局，但隐藏“编辑草案”结局要求主线不使用三级提示。</p>'}`)}
-function final(){if(S.solved.length<D.puzzles.length){$('#view').innerHTML=`<h2>终局卷宗尚未开放</h2><div class="card"><p>你还需要完成 ${D.puzzles.length-S.solved.length} 个核心推理。</p><button id="backHome">回到当前目标</button></div>`;$('#backHome').onclick=home;return}let opts=['同时暴露秦川、T7和2003调查方向','第7号旧转接标记/T7','秦川非法接入T7发出的真实风险警告','机械性窒息','危险电压恢复在推定死亡时间之后','台风断网导致自动校时失败，慢11分钟','陆沉','不等于，他们分别在保护隐私或隐瞒其他错误'];$('#view').innerHTML=`<h2>终局卷宗</h2><div class="card"><p>不是选择一个“凶手”就结束。请解释全部关键事实；已经核验的人物支线会帮助你区分“撒谎”和“共同杀人”。</p><p>人物核验：${S.completedSides.length}/7 · 三级直接提示使用：${Object.values(S.hints).filter(x=>x>=3).length}题</p></div>${D.endQuestions.map(([id,q])=>`<div class="card"><h3>${q}</h3><select data-final="${id}"><option value="">选择结论</option>${opts.map(o=>`<option ${S.finalAnswers[id]===o?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}<button id="submitFinal">提交完整事实链</button>`;$('#submitFinal').onclick=submitFinal;}
-function submitFinal(){let all=true;D.endQuestions.forEach(([id,q,a])=>{let v=$(`[data-final="${id}"]`).value;S.finalAnswers[id]=v;if(v!==a)all=false});save();if(!all)return toast('仍有事实无法由这套解释说明。重点检查死因、门禁校时和“撒谎≠共同杀人”。',false);endingChoice();}
-function waveHTML(){let bars=[12,24,18,38,29,54,44,67,36,58,74,42,31,65,50,82,35,46,69,28,57,76,33,49,61,39,72,55,30,68,41,59,79,47,34,63,51,73,27,56,70,45,32,62,40,71,25];return `<div class="wave" aria-label="47秒档案波形">${bars.map(h=>`<i style="height:${h}%"></i>`).join('')}</div>`;}
-function endingChoice(){let sideCount=S.completedSides.length,tier3=Object.values(S.hints).filter(x=>x>=3).length,best=sideCount>=7&&tier3===0;$('#view').innerHTML=`<div class="ending"><div class="kicker">CASE RESOLVED</div><h2>47秒已经恢复</h2><p>完整转录显示：秦川说出T7旧转接室、2003真实警告与“有人又在删东西”。陆沉为了阻止江岚公开完整材料，在旧塔争执中造成她死亡，并利用01:11恢复供电制造触电假象。</p>${waveHTML()}<div class="audio-controls"><button id="play47">播放47秒档案音频</button><span id="audioNote">同时提供波形与完整文字转录；静音也能理解全部信息。</span></div><div class="doc"><p>秦川：“七码不是频道号。”</p><p>江岚：“那是什么？”</p><p>秦川：“是旧塔下面第七个转接室。”</p><p>秦川：“2003年的那句话，是我播的。”</p><p>江岚：“那你为什么现在才找我？”</p><p>秦川：“因为有人又在删东西。”</p></div><h3>最终档案处理</h3><div class="ending-choice"><button data-end="full"><b>完整播出</b><small>原始姓名和全部材料公开。事实最完整，但会再次暴露与定罪无关的普通人。</small></button><button data-end="edit"><b>编辑之后</b><small>法律事实完整提交，对无关个人身份做最小化处理。</small></button>${best?'<button data-end="best"><b>不剪掉任何人 · 隐藏结局</b><small>你已核验所有主要人物且未使用三级直接提示，可以按江岚自己的编辑原则完成节目。</small></button>':''}</div><div class="card completion"><h3>隐藏结局检查</h3><p class="${sideCount>=7?'ok-text':'warn-text'}">人物核验：${sideCount}/7 ${sideCount>=7?'✓':'— 还可在调查请求箱补全'}</p><p class="${tier3===0?'ok-text':'warn-text'}">三级直接提示：${tier3}题 ${tier3===0?'✓':'— 本轮无法进入隐藏结局'}</p></div></div>`;$('#play47').onclick=()=>{const a=$('#finalAudio');a.play().then(()=>{$('#audioNote').textContent='正在播放；文字转录仍可同步阅读。'}).catch(()=>{$('#audioNote').textContent='当前浏览器未允许播放。已自动切换为文字/波形模式，不影响结局。'});S.audioSeen=true;save()};$$('[data-end]').forEach(b=>b.onclick=()=>showEnding(b.dataset.end));}
-function showEnding(e){S.ending=e;save();let data={full:['《完整播出》','你把原始档案、姓名与责任链全部提交。2003事故和江岚案件重新调查，但很多与定罪无关的私人材料也被再次暴露。事实最完整，代价也最直接。','秦川的旧身份再次被公开；苏曼公开承认当年的改稿；季衡接受设备责任调查。'],edit:['《编辑之后》','你提交法律所需的完整证据，同时把与案件无关的个人身份匿名化。旧案得到纠正，秦川不再被叫作“制造误播的人”，江岚的死亡也重新定性。','秦悦第一次在公开记录中只以“热线接线员”出现；何闻的无证运营没有成为猎奇新闻；梁启仍需为旧案中的信息压制负责。'],best:['《不剪掉任何人》','你在江岚的编辑草案里发现她早就写下原则：事实完整，个人身份最小化。FM93.7重新播出七码警告，然后安静七秒。没有煽情旁白。节目到此结束。','片尾没有公布秦川现在的住址，也没有替任何人洗白。节目只留下能够证明责任的事实。']}[e];$('#view').innerHTML=`<div class="ending"><div class="kicker">ENDING · ${e==='best'?'03':e==='edit'?'02':'01'}/03</div><h2>${data[0]}</h2><p>${data[1]}</p><div class="card"><h3>人物后续</h3><p>${data[2]}</p><p>陆沉因江岚死亡案进入重新调查程序；2003六码头事故另案重启责任复核。</p></div><img class="evidence-img" src="assets/images/rain_street.jpg" alt="雨后的临江旧城"><div class="footer-actions"><button data-act2="export">导出结案存档</button><button data-act2="restart">重新调查</button></div><p class="small">其余结局并非“错误结局”，而是不同的公开边界。重新调查可以尝试补齐人物核验和彩蛋。</p></div>`;$$('[data-act2]').forEach(b=>b.onclick=()=>b.dataset.act2==='restart'?reset():exportSave());}
-function showModal(html){$('#modalBody').innerHTML=html;$('#modal').classList.remove('hidden')}
-function exportSave(){let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='零点来电_调查存档.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importSaveFile(file){let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.solved)||!Array.isArray(x.facts))throw Error('bad');S=Object.assign(initial(),x);if(!Array.isArray(S.completedSides))S.completedSides=[];if(!Array.isArray(S.eggs))S.eggs=[];localStorage.setItem(SAVE,JSON.stringify(S));showModal('<h3>存档导入成功</h3><p>调查状态已经恢复。</p>');renderShell();home();}catch(e){showModal('<h3>存档导入失败</h3><p>文件不是有效的《零点来电》调查存档。</p>')}};r.readAsText(file)}
-function resourceCheck(){let status=$('#resourceStatus'),fail=0,total=0;const refs=['assets/images/hero.jpg','assets/images/studio.jpg','assets/images/tower.jpg','assets/audio/rain_loop.wav','assets/audio/final_47s.wav'];refs.forEach(src=>{total++;if(src.endsWith('.wav')){let a=new Audio();a.oncanplaythrough=done;a.onerror=bad;a.src=src}else{let i=new Image();i.onload=done;i.onerror=bad;i.src=src}});function done(){finish()}function bad(){fail++;finish()}function finish(){total--;if(total===0){status.textContent=fail?`本地资源自检 · ${fail}项异常（已有兜底）`:'本地资源自检 · 正常';status.className=fail?'resource-warn':'resource-ok';}}}
-function start(newGame=false){if(newGame)S=initial();else load();$('#boot').classList.add('hidden');$('#game').classList.remove('hidden');renderShell();home();save();resourceCheck()}
-$$('[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='new')start(true);if(b.dataset.act==='continue'){if(load())start(false);else showModal('<h3>没有可继续的存档</h3>')}if(b.dataset.act==='reset')reset()});
-$$('[data-panel]').forEach(b=>b.onclick=()=>{mark('panel-'+b.dataset.panel);(panels[b.dataset.panel]||home)()});
-$('#hintBtn').onclick=hint;$('#saveBtn').onclick=exportSave;$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>{if(e.target.files[0])importSaveFile(e.target.files[0])};$('#soundBtn').onclick=()=>{let a=$('#amb');if(a.paused){a.play().then(()=>$('#soundBtn').textContent='关闭环境声').catch(()=>showModal('<h3>环境声未播放</h3><p>浏览器阻止了音频播放。环境声不是解谜条件，可以继续完整游玩。</p>'))}else{a.pause();$('#soundBtn').textContent='环境声'}};$('.close').onclick=()=>$('#modal').classList.add('hidden');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.add('hidden')};
-window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fallback){t.dataset.fallback='1';t.src='assets/images/archive.jpg';t.alt=(t.alt||'图片')+'（原资源加载失败，已显示本地档案占位图）';}if(t&&t.tagName==='AUDIO'){const status=$('#resourceStatus');if(status){status.textContent='音频资源异常 · 已启用文字兜底';status.className='resource-warn';}}},true);
-setInterval(()=>{$('#clock').textContent=new Date().toLocaleString('zh-CN',{hour12:false})},1000);
-$('[data-act="continue"]').disabled=!localStorage.getItem(SAVE);
+function openApp(id){
+  const meta=appMap[id];
+  if(!meta)return home();
+  if(!appAvailable(id))return toast('这个入口还没有出现在当前档案层级里。继续核实眼前的矛盾。',false);
+  if(!appDiscovered(id))return toast('桌面上没有这个入口。试着从搜索缓存、旧链接或人物材料里把它找出来。',false);
+  S.freshApps=S.freshApps.filter(x=>x!==id);mark(id);
+  const fn={archive,search,radio,forum,phone,news,tower,oa,lab,mail}[id]||home;fn();
+}
+function conceptsHTML(){const arr=(D.concepts||[]).filter(c=>S.solved.includes(c.after));if(!arr.length)return '';return `<section class="concept-wrap"><h3>已经被你说清楚的事</h3>${arr.map(c=>`<article class="paper concept"><div class="kicker">概念回收</div><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p></article>`).join('')}</section>`;}
+function unresolvedHTML(){const p=currentPuzzle();return `<div class="unresolved"><span>尚未解释</span><b>${p?esc(p.title):'事实链已经闭合'}</b><small>${p?'系统不再直接告诉你该去哪个网站。需要时使用三级提示。':'可以整理终局卷宗。'}</small></div>`;}
+
+function home(){
+  mark('home');
+  $('#view').innerHTML=`
+  <section class="hero-panel home-hero"><img src="assets/images/studio.jpg" alt="FM93.7深夜直播间实景"><div class="shade"></div><div class="copy"><div class="kicker">CASE LJ-2010-0821 · 临江广播档案修复计划</div><h2>被剪掉的47秒</h2><p>你原本只负责把磁带、光盘和旧硬盘变成可以检索的文件。直到这个雨夜，两份本应相同的节目备份在片尾多出了四十七秒。</p><p>十六年前有人说过一句没人愿意听完的话。十六年后，又有人把另一句话剪掉了。</p></div></section>
+  ${unresolvedHTML()}
+  <div class="story-grid"><article class="paper"><h3>你为什么在这里</h3><p>临江市广播旧媒体数字化项目进入最后一批档案时，你被临时调来做交叉校验。江岚的名字本来只是一行旧目录，直到一个没有登记编号的硬盘被送进值班室。</p><p class="soft">档案不会自己说话。可当两份副本不一样时，沉默本身也会留下形状。</p></article><article class="paper"><h3>调查原则</h3><p>一个人撒谎，不等于一个人杀了人；一个链接藏得很深，也不等于它一定重要。先确认来源，再确认时间，最后才谈动机。</p><p>你可以随时收藏、写笔记或使用提示。第一级只给方向，第二级给定位，第三级才接近解法。</p></article></div>
+  ${conceptsHTML()}${puzzleList()}`;
+  bindPuzzles();
+}
+function puzzleList(){const ps=D.puzzles.filter(p=>p.stage<=S.stage);return `<section class="puzzle-stack"><div class="section-title"><span>推理桌</span><small>不是考试：请用你真正查到的材料作答</small></div>${ps.map(p=>puzzleHTML(p)).join('')}</section>`;}
+function evidenceOptions(p){return `<div class="evidence-choice">${(p.evidenceChoices||[]).map(o=>{const locked=o.requiresSide&&!S.completedSides.includes(o.requiresSide);return `<label class="${locked?'locked-evidence':''}"><input type="checkbox" data-ev="${p.id}" value="${esc(o.id)}" ${locked?'disabled':''}><span>${locked?'未核验材料：': ''}${esc(o.label)}</span></label>`;}).join('')}</div>`;}
+function timelinePuzzle(p){return `<div class="sort-note">拖动卡片调整顺序；触屏设备可用 ↑ ↓。</div><div class="timeline-sort" data-sort="${p.id}">${(p.timelineItems||[]).map((x,i)=>`<div class="sort-item" draggable="true" data-item="${x.id}"><span class="grip">⋮⋮</span><span>${esc(x.label)}</span><span class="sort-actions"><button type="button" data-up aria-label="上移">↑</button><button type="button" data-down aria-label="下移">↓</button></span></div>`).join('')}</div>`;}
+function puzzleHTML(p){
+  const done=S.solved.includes(p.id);
+  if(done)return `<article class="paper puzzle solved" id="${p.id}"><div class="kicker">已确认 · ${esc(p.title)}</div><h3>${esc(p.prompt)}</h3><div class="status ok">结论：${esc(p.answer)}</div></article>`;
+  let body='';
+  if(['text','number','time'].includes(p.type))body=`<div class="answer-box"><input data-puzzle-input="${p.id}" inputmode="${p.type==='number'?'numeric':'text'}" placeholder="${esc(p.placeholder||'写下你的判断')}"></div>`;
+  if(p.type==='evidence')body=evidenceOptions(p);
+  if(p.type==='evidenceText')body=`<div class="answer-box"><input data-puzzle-input="${p.id}" placeholder="${esc(p.placeholder||'输入答案')}"></div>${evidenceOptions(p)}`;
+  if(p.type==='timeline')body=timelinePuzzle(p);
+  if(p.type==='timelinePerson')body=timelinePuzzle(p)+`<div class="answer-box"><input data-puzzle-input="${p.id}" placeholder="${esc(p.placeholder||'输入人物')}"></div>`;
+  return `<article class="paper puzzle" id="${p.id}"><div class="kicker">待推理 · ${esc(p.title)}</div><h3>${esc(p.prompt)}</h3>${body}<div class="puzzle-actions"><button data-solve="${p.id}">提交推理</button><button class="text-btn" data-hint-one="${p.id}">只看这一题的提示</button></div></article>`;
+}
+function bindSorters(){
+  $$('.timeline-sort').forEach(box=>{
+    let dragging=null;
+    box.querySelectorAll('.sort-item').forEach(item=>{
+      item.addEventListener('dragstart',()=>{dragging=item;item.classList.add('dragging');});
+      item.addEventListener('dragend',()=>{item.classList.remove('dragging');dragging=null;});
+      item.addEventListener('dragover',e=>{e.preventDefault();if(!dragging||dragging===item)return;const r=item.getBoundingClientRect();const after=e.clientY>r.top+r.height/2;box.insertBefore(dragging,after?item.nextSibling:item);});
+      const up=item.querySelector('[data-up]'),down=item.querySelector('[data-down]');
+      up.onclick=()=>{const prev=item.previousElementSibling;if(prev)box.insertBefore(item,prev);};
+      down.onclick=()=>{const next=item.nextElementSibling;if(next)box.insertBefore(next,item);};
+    });
+  });
+}
+function bindPuzzles(){
+  $$('[data-solve]').forEach(b=>b.onclick=()=>solve(b.dataset.solve));
+  $$('[data-hint-one]').forEach(b=>b.onclick=()=>hint(b.dataset.hintOne));
+  bindSorters();
+}
+function matchesGroups(text,groups){const n=norm(text);return (groups||[]).every(g=>g.some(x=>n.includes(norm(x))));}
+function selectedEvidence(id){return $$(`input[data-ev="${id}"]:checked`).map(x=>x.value);}
+function checkEvidence(p){const got=selectedEvidence(p.id),need=p.need||[];return got.length===need.length&&need.every(x=>got.includes(x));}
+function checkOrder(p){const box=$(`[data-sort="${p.id}"]`);if(!box)return false;const got=[...box.querySelectorAll('.sort-item')].map(x=>x.dataset.item);return JSON.stringify(got)===JSON.stringify(p.answerOrder||[]);}
+function checkPuzzle(p){
+  const input=$(`[data-puzzle-input="${p.id}"]`),text=input?.value||'';
+  if(['text','number','time'].includes(p.type))return matchesGroups(text,p.acceptGroups||[[p.answerValue||p.answer]]);
+  if(p.type==='evidence')return checkEvidence(p);
+  if(p.type==='evidenceText')return matchesGroups(text,p.acceptGroups)&&checkEvidence(p);
+  if(p.type==='timeline')return checkOrder(p);
+  if(p.type==='timelinePerson')return checkOrder(p)&&matchesGroups(text,p.acceptGroups);
+  return false;
+}
+function solve(id){
+  const p=D.puzzles.find(x=>x.id===id);if(!p)return;
+  if(!checkPuzzle(p))return toast('这套解释还没有闭合。别急着换答案，先问问自己：哪一条材料还没被解释？',false);
+  const before=S.stage;if(!S.solved.includes(id))S.solved.push(id);(p.facts||[]).forEach(addFact);stageFromSolved();save(false);
+  const advanced=S.stage>before;
+  showModal(`<div class="kicker">${esc(p.title)}</div><h3>推理成立</h3><p>${esc(p.answer)}</p>${advanced?'<p class="unlock-note">档案层级变深了。搜索缓存里可能出现此前看不到的旧入口，但它们不会自动摆到桌面上。</p>':''}`);
+  renderShell();home();
+}
+function toast(msg,ok=true){showModal(`<h3>${ok?'记录已更新':'推理未闭合'}</h3><p>${esc(msg)}</p>`);}
+
+function archive(){
+  $('#view').innerHTML=`<div class="kicker">HDD / PROGRAM / 20100821</div><h2>硬盘目录</h2><p class="lede">文件名很冷，时间戳也很冷。可当两份“同一个节目”拥有不同长度时，它们之间的空白比任何备注都更响。</p><div class="media-grid"><article class="paper media-card"><img class="evidence-img" src="assets/images/evidence_tape.jpg" alt="公开版录音带档案实拍"><h3>零点来电_20100821_public.mp3</h3><p>公开归档长度：02:14:09</p><button data-bm="公开版录音">收藏</button></article><article class="paper media-card"><img class="evidence-img" src="assets/images/evidence_transcript.jpg" alt="自动备份转录档案实拍"><h3>AUTO_20100821_0000.wav</h3><p>自动备份长度：02:14:56</p><button data-bm="自动备份">收藏</button></article></div><article class="paper"><h3>转录断点</h3><p>公开版在江岚的结束语前出现一次不自然跳转；自动备份的波形在同一位置多出一段连续语音，内容尚未恢复。</p><p class="quote">“今天的节目就到这里——”这句话在两个版本里都存在。真正消失的东西，在它之前。</p></article>${audioCard('assets/audio/tape_splice.wav','剪辑断点恢复片段','中段出现一次很短的波形塌陷，前后底噪连续，却像有人用剪刀把一句话整齐拿走。','不听声音也能通过两份长度和转录断点完成主线；这段音频只让“被剪掉”变得更可感。')}${puzzleList()}`;bindPuzzles();bindBM();bindAudioButtons();
+}
+function expandQuery(raw){let q=norm(raw),terms=[q];for(const [key,vals] of Object.entries(D.searchAliases||{})){const group=[key,...vals].map(norm);if(group.some(v=>v&&q.includes(v))||group.some(v=>q&&v.includes(q)))terms.push(...group);}return [...new Set(terms.filter(Boolean))];}
+function discoveryItems(){return Object.entries(D.discoveries||{}).filter(([id,d])=>!appDiscovered(id)&&S.stage>=d.stage).map(([id,d])=>({title:d.label,body:d.blurb+' 索引词：'+d.aliases.join(' / '),src:'缓存索引',unlockApp:id,aliases:d.aliases}));}
+function searchDataset(){return [
+  ...D.forum.map(x=>({title:x.title,body:x.body,src:'临江生活论坛',egg:x.egg||false})),
+  {title:'FM93.7 2009周年庆纪念品',body:'银灰色防雨外套仅向在职员工发放，每人一件。',src:'FM93.7官网'},
+  {title:'2003-08-17 无码头风险通报草稿',body:'23:41已接到六码头工作人员风险报告。',src:'临江新闻旧缓存'},
+  {title:'旧塔设备维修费用表',body:'T7电缆、转接面板、隔离门，2008封存。',src:'设备维护缓存'},
+  ...D.people.map(p=>({title:p.name+'｜'+p.role,body:p.public,src:'人物公开档案'})),
+  ...discoveryItems()
+];}
+function scoreItem(x,terms){let t=norm(x.title),b=norm(x.body),s=norm(x.src),score=0;for(const k of terms){if(t.includes(k))score+=5;if(b.includes(k))score+=2;if(s.includes(k))score+=1;}if(x.aliases){for(const a of x.aliases)for(const k of terms)if(norm(a).includes(k)||k.includes(norm(a)))score+=6;}return score;}
+function search(){
+  const history=S.searchHistory.slice(0,6);
+  $('#view').innerHTML=`<h2>临江搜索</h2><p class="lede">旧网页没有被完整保存，搜索缓存却记得一些已经从首页消失的入口。你需要自己决定什么值得继续点进去。</p><div class="search"><input id="q" placeholder="人名、地点、编号、设备、旧事件……"><button id="go">搜索</button></div>${history.length?`<div class="history">最近搜索：${history.map(q=>`<button data-requery="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}<div id="results" class="search-results"><div class="paper"><p>支持同义词和包含匹配，不需要猜唯一字符串。搜索结果不会自动标注“主线线索”。</p></div></div>`;
+  const run=raw=>{
+    const q=raw.trim();if(!q)return;
+    S.searchHistory=[q,...S.searchHistory.filter(x=>x!==q)].slice(0,12);save(false);
+    const terms=expandQuery(q),arr=searchDataset().map(x=>({...x,score:scoreItem(x,terms)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+    $('#results').innerHTML=arr.length?arr.slice(0,26).map(x=>`<article class="search-hit ${x.unlockApp?'old-link':''}"><div><h4>${esc(x.title)}</h4><small>${esc(x.src)}</small><p>${esc(x.body)}</p></div><div class="hit-actions">${x.unlockApp?`<button data-discover="${x.unlockApp}">进入旧链接</button>`:`<button data-bm="${esc(x.title)}" ${x.egg?'data-egg="'+esc(x.title)+'"':''}>收藏</button>`}</div></article>`).join(''):`<article class="paper"><p>没有直接结果。真正的旧互联网经常这样：不是“答案不存在”，只是你敲进去的词和当年的写法不一样。</p><p class="small">可以拆成更短的人名、地点、数字或设备名称再试。</p></article>`;
+    bindBM();$$('[data-discover]').forEach(b=>b.onclick=()=>discoverApp(b.dataset.discover,true));
+  };
+  $('#go').onclick=()=>run($('#q').value);$('#q').onkeydown=e=>{if(e.key==='Enter')run($('#q').value);};
+  $$('[data-requery]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.requery;run(b.dataset.requery);});
+}
+function radio(){
+  $('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/studio.jpg" alt="FM93.7直播间实景"><div class="shade"></div><div class="copy"><div class="kicker">FM93.7</div><h2>临江广播</h2><p>午夜以后，城市里仍有很多人醒着。江岚说电台不是替他们解决问题，只是让一句话不至于落在没人听见的地方。</p></div></div><div class="story-grid"><article class="paper"><h3>2009周年庆</h3><p>纪念品：银灰防雨外套。发放范围：在职员工，每人一件，不公开销售。</p><button data-bm="FM93.7员工雨衣">收藏</button></article><article class="paper"><h3>《零点来电》</h3><p>主持：江岚　制作：陆沉　热线初筛：秦悦</p><p>2010-08-21节目于00:31左右提前结束。</p></article></div>${audioCard('assets/audio/radio_fragment.wav','FM93.7片尾恢复片段','底噪里能听见两段独立的片尾提示音，中间留着一小段没有被音乐盖住的空气。','它不直接给答案，只提醒你：节目结构本身也能证明剪辑发生在哪里。')}<article class="paper"><h3>听众留言摘录</h3><p class="quote">“她不怎么劝人想开一点。她会先问：那天到底发生了什么？”</p><p class="quote">“陆沉有一次把片尾卡带装反，江岚笑到播不了广告。那一段后来谁也没剪。”</p></article>`;bindBM();bindAudioButtons();
+}
+function forum(){
+  let posts=D.forum,page=0,filtered=posts;
+  $('#view').innerHTML=`<h2>临江生活论坛</h2><p class="lede">132条缓存里，大多数人只在讨论房租、停水、找猫和雨。真正的城市从来不是为了案件才存在。</p><div class="search"><input id="fq" placeholder="搜索标题、正文、标签或作者"><button id="fgo">筛选</button></div><div class="forum-tools"><button id="prevForum">上一页</button><span id="forumPage"></span><button id="nextForum">下一页</button></div><div id="flist"></div>`;
+  const draw=()=>{let pages=Math.max(1,Math.ceil(filtered.length/30));page=Math.max(0,Math.min(page,pages-1));$('#forumPage').textContent=`第 ${page+1}/${pages} 页 · ${filtered.length}条`;const arr=filtered.slice(page*30,page*30+30);$('#flist').innerHTML=arr.map(x=>`<article class="forum-post"><h4>${esc(x.title)}</h4><small>${esc(x.date)} · ${esc(x.author)}</small><p>${esc(x.body)}</p><div>${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><button data-bm="论坛：${esc(x.title)}" ${x.egg?'data-egg="'+esc(x.title)+'"':''}>收藏</button></article>`).join('')||'<article class="paper">没有匹配帖子。试试把关键词缩短。</article>';bindBM();$('#prevForum').disabled=page===0;$('#nextForum').disabled=page>=pages-1;};
+  draw();$('#fgo').onclick=()=>{const q=norm($('#fq').value),terms=expandQuery(q);filtered=q?posts.filter(x=>scoreItem({title:x.title,body:x.body,src:x.tags.join(' ')+x.author},terms)>0):posts;page=0;draw();};$('#fq').onkeydown=e=>{if(e.key==='Enter')$('#fgo').click();};$('#prevForum').onclick=()=>{page--;draw();};$('#nextForum').onclick=()=>{page++;draw();};
+}
+function audioCard(src,title,transcript,clue){return `<article class="audio-card"><div class="audio-title"><span>声音档案</span><b>${esc(title)}</b></div><div class="mini-wave">${[31,62,28,75,45,68,37,83,49,65,30,72,41,79,35,56,86,44,70,33,61,77,39,69].map(h=>`<i style="height:${h}%"></i>`).join('')}</div><button data-playclip="${esc(src)}">播放</button><details><summary>文字/结构兜底</summary><p>${esc(transcript)}</p>${clue?`<p class="small">${esc(clue)}</p>`:''}</details></article>`;}
+function bindAudioButtons(){$$('[data-playclip]').forEach(b=>b.onclick=()=>{const a=new Audio(b.dataset.playclip);a.play().catch(()=>toast('浏览器没有允许播放这段声音。文字/结构兜底仍然可以完成同一推理。',false));});}
+function phone(){
+  $('#view').innerHTML=`<h2>临江电信维护镜像</h2><p class="lede">地址会搬家，号码不会立刻跟着搬。数据库里最顽固的往往不是谎言，只是来不及更新的旧字段。</p><div class="story-grid"><article class="doc"><h3>固定终端编号说明</h3><p><b>LJ-04-117</b></p><p>LJ＝临江市域；04＝交换区编号；117＝区内终端编号。</p><p>2009-11维护备注：北门公话亭外壳拆除，原117线路临时转接至毗邻24小时便利店，数据库地址待更新。</p></article><img class="evidence-img" src="assets/images/evidence_phone.jpg" alt="117电话线路维护单实拍"></div>${audioCard('assets/audio/phone_line_117.wav','117线路测试音','维护录音中可听到旧式线路拨号音、四区测试提示与末端继电器噪声。','声音不是唯一答案来源；编号说明与维护备注足以完成主线。')}<button data-bm="LJ-04-117维护单">收藏</button>`;bindBM();bindAudioButtons();
+}
+function news(){
+  $('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/newsroom.jpg" alt="临江日报旧编辑部实景"><div class="shade"></div><div class="copy"><div class="kicker">LOCAL NEWS ARCHIVE</div><h2>临江新闻历史库</h2><p>同一场事故，在不同版本里拥有不同的“第一次发生”。有些删改不会改变字数，却会把责任推到午夜之后。</p></div></div><div class="story-grid"><article class="doc"><h3>V1采访草稿</h3><p>2003-08-17 23:41，编辑部接到六码头工作人员风险报告。</p><p>23:47，FM93.7出现未经确认的“停止发船”警告。</p></article><article class="doc"><h3>V3公开版</h3><p>2003-08-18 00:23，六码头事故发生后，相关部门接报并处置。</p><p>此前广播内容被认定为误播。</p></article></div>${audioCard('assets/audio/broadcast_2003_warning.wav','2003旧广播恢复片段','恢复转录：“六码头停止发船。重复，六码头停止发船。风向和缆位有异常，不要等下一班。”','录音经过降噪重建，仅作为剧情档案；关键时间仍以V1/V3文字时间戳为准。')}<article class="paper"><p>历史CMS账号 <code>LQEDITOR</code> 为新闻中心公共编辑账号，不能单独指向梁启个人。</p><img class="evidence-img" src="assets/images/evidence_news.jpg" alt="旧新闻稿版本比较实拍"><button data-bm="2003新闻V1/V3差异">收藏</button></article>`;bindBM();bindAudioButtons();
+}
+function tower(){
+  $('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/tower.jpg" alt="暴雨中的旧广播中继塔实景"><div class="shade"></div><div class="copy"><div class="kicker">OLD RELAY SITE</div><h2>旧广播中继塔</h2><p>维修表里一直有T7，公开结构图却只画到T6。雨打在铁皮上时，整座塔像一台还没彻底关机的旧机器。</p></div></div><div class="story-grid"><article class="paper"><img class="evidence-img" src="assets/images/evidence_map.jpg" alt="旧塔结构图实拍"><h3>T7旧转接室</h3><p>2008改造记录：T7与设备间之间的维护口以水泥永久封闭。</p></article><article class="paper"><img class="evidence-img" src="assets/images/relay7.jpg" alt="T7封闭维护口现场实拍"><h3>2010现场复核</h3><p>封层完整，无新开凿痕迹。发现一条通道，和证明它能被使用，是两件不同的事。</p></article></div>${audioCard('assets/audio/t7_roomtone.wav','T7设备间环境恢复','低频变压器嗡鸣、雨水敲击铁皮、间歇继电器声。约01:11后高压支路重新出现明显电气噪声。','声音可帮助理解“通电前后”的环境差异；主线仍保留电气日志。')}${S.stage>=3&&!appDiscovered('oa')?'<article class="old-link-card"><span>旧链接</span><b>设备维护页底部残留：/oa/power/gate-log</b><button data-discover="oa">尝试打开</button></article>':''}${S.solved.includes('p7')?'<article class="paper concept"><h3>“七码”</h3><p>它最初只是一个设备位置。后来因为有人从这里把真正的警告送进广播，普通编号才慢慢长成了城市传闻。</p></article>':''}`;bindAudioButtons();$$('[data-discover]').forEach(b=>b.onclick=()=>discoverApp(b.dataset.discover,true));
+}
+function oa(){
+  $('#view').innerHTML=`<div class="hero-panel"><img src="assets/images/control_room.jpg" alt="旧塔设备控制室实景"><div class="shade"></div><div class="copy"><div class="kicker">OFFLINE OA MIRROR</div><h2>电台内部OA镜像</h2><p>机器不会记得谁害怕过。它只把门禁、供电和同步失败一行一行留下。</p></div></div><div class="story-grid"><article class="paper"><h3>门禁控制器</h3><img class="evidence-img" src="assets/images/evidence_gate.jpg" alt="门禁同步失败日志实拍"><p>00:00 NTP SYNC FAIL。断网后控制器保持既有偏差：<b>-11:00</b>。</p><p class="small">日志告诉你偏差，真实时间需要自己换算。</p></article><article class="paper"><h3>备用供电</h3><img class="evidence-img" src="assets/images/evidence_power.jpg" alt="备用发电机日志实拍"><p>00:48备用回路启动；01:11设备间高压支路恢复。</p></article></div>`;
+}
+function lab(){
+  $('#view').innerHTML=`<h2>法医 / 技术检验副本</h2><p class="lede">这里的语言不会替任何人抒情。死亡时间、损伤和药物浓度只负责告诉你身体发生了什么。</p><div class="story-grid"><article class="paper"><img class="evidence-img" src="assets/images/evidence_autopsy.jpg" alt="完整法医工作底稿实拍"><h3>完整法医工作底稿</h3><p>推定死亡：00:54—01:03。右手电击损伤存在；血中镇静剂不足致死；颈部和口鼻部征象支持机械性窒息方向。</p></article><article class="paper"><h3>电气复核</h3><p>设备间危险电压直到01:11恢复。</p><p>如果死亡已经发生，电击就不能再被拿来解释“为什么死”，只能解释“现场为什么看起来像触电”。</p></article></div>`;
+}
+function mail(){
+  const inv=D.sideInvestigations||[];
+  $('#view').innerHTML=`<h2>调查请求箱</h2><p class="lede">这里没有“一键洗清嫌疑”。两份来自不同来源的材料必须能够对上，你才可以把一句谎言放回它真正的原因里。</p>${inv.map(m=>{
+    const available=S.stage>=m.stage,done=S.completedSides.includes(m.id);const draft=S.sideDrafts[m.id]||'';
+    return `<article class="paper side-card ${done?'done':''}"><div class="kicker">${done?'已核验':available?'待交叉核验':'尚未开放'} · ${esc(m.person)}</div><h3>${esc(m.title)}</h3>${available?`<p>${esc(m.body)}</p><div class="source-pair">${(m.documents||[]).map((d,i)=>`<div><small>来源 ${i+1}</small><p>${esc(d)}</p></div>`).join('')}</div>${done?`<div class="status ok">${esc(m.fact)}</div>`:`<label class="verify-label">${esc(m.question||'你如何解释这两份材料？')}<textarea data-side-input="${m.id}" placeholder="用自己的话写下核验结果">${esc(draft)}</textarea></label><button data-side="${m.id}">完成核验</button>`}`:`<p>继续推进后，相关材料才会进入数字化档案。</p>`}</article>`;
+  }).join('')}`;
+  $$('[data-side]').forEach(b=>b.onclick=()=>completeSide(b.dataset.side));
+  $$('[data-side-input]').forEach(t=>t.oninput=()=>{S.sideDrafts[t.dataset.sideInput]=t.value;save(false);});
+}
+function completeSide(id){
+  const m=D.sideInvestigations.find(x=>x.id===id);if(!m||S.stage<m.stage)return;
+  const input=$(`[data-side-input="${id}"]`);const text=input?.value||S.sideDrafts[id]||'';
+  if(!matchesGroups(text,m.acceptGroups||[]))return toast('两份材料还没有被你解释到同一件事上。试着回答“这个人究竟在保护或隐瞒什么”。',false);
+  if(!S.completedSides.includes(id))S.completedSides.push(id);addFact(m.fact);save(false);showModal(`<h3>${esc(m.person)} · 核验完成</h3><p>${esc(m.fact)}</p><p class="small">一句谎言被解释清楚了，但它仍然不能替代主线里的死亡证据。</p>`);renderShell();mail();
+}
+function people(){
+  $('#view').innerHTML=`<h2>人物档案</h2><p class="lede">八个人，八种不愿说出口的事。头像和档案照片均采用写实影像；没有“看起来可疑”这种证据。</p><div class="people-grid">${D.people.map(p=>{const done=S.completedSides.includes(p.id),victim=p.id==='jianglan';return `<button class="person-card" data-person="${p.id}"><img src="assets/images/${p.images[0]}" alt="${esc(p.name)}档案照片"><span><b>${esc(p.name)}</b><small>${esc(p.role)}</small><em class="person-state ${done?'done':''}">${victim?'案件核心人物':done?'已核验':'待核验'}</em></span></button>`;}).join('')}</div>`;$$('[data-person]').forEach(x=>x.onclick=()=>personDetail(x.dataset.person));
+}
+function personDetail(id){
+  const p=D.people.find(x=>x.id===id);if(!p)return people();if(!S.peopleViewed.includes(id))S.peopleViewed.push(id);save(false);
+  const inv=D.sideInvestigations.find(x=>x.id===id),done=S.completedSides.includes(id),victim=id==='jianglan';
+  $('#view').innerHTML=`<button id="backPeople" class="text-btn">← 返回人物</button><section class="person-detail"><div class="portrait-stack"><img src="assets/images/${p.images[0]}" alt="${esc(p.name)}人物档案照片">${p.images.slice(1).map(i=>`<img src="assets/images/${i}" alt="${esc(p.name)}相关写实档案照片">`).join('')}</div><div><div class="kicker">${esc(p.role)}</div><h2>${esc(p.name)}</h2><p class="lede">${esc(p.public)}</p>${victim?`<article class="paper"><h3>当前已知</h3><p>${esc(p.secret)}</p><p>${esc(p.lie)}</p></article>`:done?`<article class="paper"><h3>核验完成</h3><p><b>隐藏事实：</b>${esc(p.secret)}</p><p><b>谎言真正指向：</b>${esc(p.lie)}</p></article>`:`<article class="paper"><h3>尚未核验</h3><p>公开档案只能告诉你这个人说了什么，不能告诉你为什么说谎。</p>${inv&&S.stage>=inv.stage?'<button id="goSide">发起双来源核验</button>':'<p class="small">推进案件后，更多材料会进入数字化目录。</p>'}</article>`}</div></section>`;
+  $('#backPeople').onclick=people;if($('#goSide'))$('#goSide').onclick=()=>{discoverApp('mail');openApp('mail');};
+}
+function timeline(){
+  const corrected=S.solved.includes('p13');
+  $('#view').innerHTML=`<h2>四十二分钟 · 手工时间线</h2><p class="lede">时间线不会替你自动修正门禁。它只把不同来源放在同一张纸上，让你看到哪些钟值得信，哪些钟需要校准。</p>${[
+    ['00:31','广播节目记录','节目提前结束，江岚离开直播间'],
+    ['00:34','出租车计价器','何闻小票：江岚上车'],
+    ['00:42','制作日志','陆沉最后一条可核实台内记录'],
+    ['00:54—01:03','法医推定','死亡窗口'],
+    [corrected?'01:04':'00:53（原显示）','门禁控制器',corrected?'已校正：控制器慢11分钟':'同步失败，尚未完成校正'],
+    ['00:58','相机独立时钟','陈屿照片拍到旧塔灯光'],
+    ['01:11','供电日志','设备间高压支路恢复']
+  ].map(x=>`<div class="timeline-row"><time>${x[0]}</time><article><small>${x[1]}</small><p>${x[2]}</p></article></div>`).join('')}<article class="paper"><h3>可靠性提醒</h3><p>相机、广播、计价器来自不同系统，可以互相校验；门禁控制器当晚出现同步失败，不能在校正前直接当作绝对时间。</p></article>`;
+}
+function notes(){$('#view').innerHTML=`<h2>调查笔记</h2><p class="lede">这里记录的是已经被证据确认的事实。没有被确认的怀疑，不会因为写得漂亮就变成结论。</p>${conceptsHTML()}${S.notes.map(n=>`<article class="note"><small>${esc(n.t)}</small><div>${esc(n.text)}</div></article>`).join('')||'<article class="paper">还没有确认事实。</article>'}`;}
+function bookmarks(){$('#view').innerHTML=`<h2>收藏</h2><article class="paper"><p>跨站调查最容易丢的是“我刚才在哪见过这句话”。收藏只负责帮你记住，不替你判断。</p><p>城市记忆：<b>${S.eggs.length}/8</b></p></article>${S.bookmarks.map(x=>`<article class="bookmark">☆ ${esc(x)}</article>`).join('')||'<article class="paper">你可以在网页、论坛和证物旁点击“收藏”。</article>'}`;}
+function bindBM(){$$('[data-bm]').forEach(b=>b.onclick=()=>{if(!S.bookmarks.includes(b.dataset.bm))S.bookmarks.push(b.dataset.bm);const egg=b.dataset.egg;if(egg&&!S.eggs.includes(egg))S.eggs.push(egg);save(false);renderShell();showModal(`<h3>${egg?'发现一段城市记忆':'已收藏'}</h3><p>${esc(b.dataset.bm)}</p>${egg?`<p class="small">这不是主线答案。它只是让临江这座城多留下一个普通人的声音。</p>`:''}`);});}
+function hint(id=null){
+  const p=id?D.puzzles.find(x=>x.id===id):currentPuzzle();if(!p||S.solved.includes(p.id))return toast('这条推理已经完成，或者主线事实已闭合。');
+  const n=Math.min((S.hints[p.id]||0)+1,3);S.hints[p.id]=n;save(false);
+  const leads=(D.leads?.[p.id]||[]);let extra='';
+  if(n===1)extra='<p class="small">这一级只给思考方向，不告诉入口。</p>';
+  if(n===2&&leads.length)extra=`<p class="small">可以留意这些词：${leads.map(x=>esc(x.label)).join(' / ')}</p>`;
+  if(n===3&&leads.length){const candidate=leads.map(x=>x.app).find(x=>appMap[x]&&appAvailable(x)&&!appDiscovered(x));extra=`<p class="small">你已经使用三级提示。${candidate?`如果仍找不到入口，可以 <button data-hint-discover="${candidate}">直接恢复相关旧链接</button>`:'这一级已经非常接近解法。'}</p>`;}
+  showModal(`<div class="kicker">${esc(p.title)} · ${n}/3级提示</div><h3>调查提示</h3><p>${esc(p.hints[n-1])}</p>${extra}`);
+  const btn=$('[data-hint-discover]');if(btn)btn.onclick=()=>{discoverApp(btn.dataset.hintDiscover);$('#modal').classList.add('hidden');};
+}
+function final(){
+  if(S.solved.length<D.puzzles.length){$('#view').innerHTML=`<h2>终局卷宗尚未开放</h2><article class="paper"><p>还有 ${D.puzzles.length-S.solved.length} 个核心推理没有闭合。</p><p>你不需要把所有论坛帖子读完，也不需要找到全部彩蛋。只要让关键事实能够互相解释。</p><button id="backHome">回到推理桌</button></article>`;$('#backHome').onclick=home;return;}
+  $('#view').innerHTML=`<h2>终局卷宗</h2><p class="lede">最后不再给你下拉框。请用自己的话把九条事实写完整。答案不要求逐字一致，但必须说到能够被证据证明的关键部分。</p><article class="paper"><p>人物核验 ${S.completedSides.length}/7 · 三级提示 ${Object.values(S.hints).filter(x=>x>=3).length}题</p></article><div class="final-sheet">${D.endQuestions.map((q,i)=>`<label class="final-question"><span>${i+1}. ${esc(q.q)}</span><textarea data-final="${q.id}" placeholder="${esc(q.placeholder||'写下你的结论')}">${esc(S.finalAnswers[q.id]||'')}</textarea></label>`).join('')}</div><button id="submitFinal" class="primary-large">提交完整事实链</button>`;
+  $$('[data-final]').forEach(t=>t.oninput=()=>{S.finalAnswers[t.dataset.final]=t.value;save(false);});$('#submitFinal').onclick=submitFinal;
+}
+function submitFinal(){
+  let bad=[];D.endQuestions.forEach((q,i)=>{const el=$(`[data-final="${q.id}"]`),v=el?.value||'';S.finalAnswers[q.id]=v;if(!matchesGroups(v,q.acceptGroups))bad.push(i+1);});S.finalAttempts=(S.finalAttempts||0)+1;save(false);
+  if(bad.length)return toast(`事实链还没有完全闭合。需要重新检查第 ${bad.join('、')} 项。系统不会把正确句子直接填给你。`,false);
+  endingChoice();
+}
+function waveHTML(){const bars=[12,24,18,38,29,54,44,67,36,58,74,42,31,65,50,82,35,46,69,28,57,76,33,49,61,39,72,55,30,68,41,59,79,47,34,63,51,73,27,56,70,45,32,62,40,71,25];return `<div class="wave" aria-label="47秒档案波形">${bars.map(h=>`<i style="height:${h}%"></i>`).join('')}</div>`;}
+function endingChoice(){
+  const sideCount=S.completedSides.length,tier3=Object.values(S.hints).filter(x=>x>=3).length,best=sideCount>=7&&tier3===0;
+  $('#view').innerHTML=`<section class="ending"><div class="kicker">CASE RESOLVED</div><h2>47秒已经恢复</h2><p class="ending-lede">${esc(D.endingCopy?.resolved||'47秒已经恢复。')}</p>${waveHTML()}<div class="audio-controls"><button id="play47">播放47秒档案音频</button><span id="audioNote">声音并非通关门槛；完整文字转录始终保留。</span></div><div class="doc transcript"><p>秦川：“七码不是频道号。”</p><p>江岚：“那是什么？”</p><p>秦川：“是旧塔下面第七个转接室。”</p><p>秦川：“2003年的那句话，是我播的。”</p><p>江岚：“那你为什么现在才找我？”</p><p>秦川：“因为有人又在删东西。”</p></div><h3>你要怎样留下这份档案？</h3><div class="ending-choice"><button data-end="full"><b>完整播出</b><small>姓名与材料全部公开。事实最完整，也会让无关隐私再次暴露。</small></button><button data-end="edit"><b>编辑之后</b><small>法律事实完整提交，只对与责任无关的私人身份最小化处理。</small></button>${best?'<button data-end="best"><b>不剪掉任何人 · 隐藏结局</b><small>不是“什么都公开”，而是不剪掉任何能够证明责任的事实。</small></button>':''}</div><article class="paper completion"><h3>隐藏结局条件</h3><p class="${sideCount>=7?'ok-text':'warn-text'}">人物核验 ${sideCount}/7 ${sideCount>=7?'✓':'— 可在调查请求箱补全'}</p><p class="${tier3===0?'ok-text':'warn-text'}">三级直接提示 ${tier3}题 ${tier3===0?'✓':'— 本轮无法进入隐藏结局'}</p></article></section>`;
+  $('#play47').onclick=()=>{const a=$('#finalAudio');a.play().then(()=>{$('#audioNote').textContent='正在播放。你仍可以同时阅读转录。';}).catch(()=>{$('#audioNote').textContent='浏览器没有允许播放，已保留文字/波形模式。';});S.audioSeen=true;save(false);};$$('[data-end]').forEach(b=>b.onclick=()=>showEnding(b.dataset.end));
+}
+function showEnding(e){
+  S.ending=e;save(false);const copy=D.endingCopy||{};
+  const data={
+    full:['《完整播出》',copy.full||'你选择完整公开。','秦川的旧身份再次被公开；苏曼承认旧稿删改；季衡接受设备责任调查。'],
+    edit:['《编辑之后》',copy.edit||'你选择最小化无关身份。','秦悦只以“热线接线员”出现在公开记录中；何闻的无证运营没有成为猎奇新闻；梁启仍需为旧案的信息压制负责。'],
+    best:['《不剪掉任何人》',copy.best||'节目安静七秒。','片尾没有公布秦川现在的住址，也没有替任何人洗白。节目只留下能够证明责任的事实。']
+  }[e];
+  $('#view').innerHTML=`<section class="ending"><div class="kicker">ENDING · ${e==='best'?'03':e==='edit'?'02':'01'}/03</div><h2>${data[0]}</h2><p class="ending-lede">${esc(data[1])}</p><article class="paper"><h3>人物后续</h3><p>${esc(data[2])}</p><p>陆沉因江岚死亡案进入重新调查程序；2003六码头事故另案重启责任复核。不是所有迟到的调查都能把时间还回来，但至少记录不必继续错下去。</p></article><img class="evidence-img ending-img" src="assets/images/rain_street.jpg" alt="雨后的临江旧城实景"><div class="footer-actions"><button data-act2="export">导出结案存档</button><button data-act2="restart">重新调查</button></div></section>`;$$('[data-act2]').forEach(b=>b.onclick=()=>b.dataset.act2==='restart'?reset():exportSave());
+}
+function showModal(html){$('#modalBody').innerHTML=html;$('#modal').classList.remove('hidden');}
+function showIntro(){
+  S.introSeen=true;save(false);
+  showModal(`<div class="kicker">临江广播旧媒体数字化项目 · 夜班</div><h2>你不是警察。</h2><p>你只是负责把旧磁带、光盘和硬盘恢复成可检索文件的人。档案馆的工作通常很安静：听底噪，核时间码，给没有名字的文件补上日期。</p><p>今晚零点过后，值班室收到一块没有入库编号的旧硬盘。里面有两份2010年8月21日的《零点来电》。</p><p>一份比另一份短了四十七秒。</p><p class="quote">窗外的雨一直下。你把耳机戴好，第一次按下播放键。</p><button id="introClose" class="primary-large">打开档案</button>`);$('#introClose').onclick=()=>{$('#modal').classList.add('hidden');home();};
+}
+function exportSave(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='零点来电_调查存档_v2.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function importSaveFile(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||!Array.isArray(x.solved)||!Array.isArray(x.facts))throw Error('bad');S=migrate(x);localStorage.setItem(SAVE,JSON.stringify(S));showModal('<h3>存档导入成功</h3><p>旧记录已经接回当前版本。未发现的新入口会按你原来的阶段做兼容处理。</p>');renderShell();home();}catch(e){showModal('<h3>存档导入失败</h3><p>文件不是有效的《零点来电》调查存档。</p>');}};r.readAsText(file);}
+function resourceCheck(){
+  const status=$('#resourceStatus');let pending=0,fail=0;
+  const refs=['assets/images/hero.jpg','assets/images/studio.jpg','assets/images/tower.jpg','assets/images/evidence_phone.jpg','assets/images/evidence_autopsy.jpg','assets/audio/rain_loop.wav','assets/audio/final_47s.wav','assets/audio/phone_line_117.wav','assets/audio/broadcast_2003_warning.wav','assets/audio/t7_roomtone.wav','assets/audio/tape_splice.wav','assets/audio/radio_fragment.wav','assets/images/person_jianglan_1.jpg','assets/images/newsroom.jpg'];
+  const finish=()=>{pending--;if(pending===0){status.textContent=fail?`本地资源自检 · ${fail}项异常（有文字兜底）`:'本地资源自检 · 正常';status.className=fail?'resource-warn':'resource-ok';}};
+  refs.forEach(src=>{pending++;if(src.endsWith('.wav')){const a=new Audio();a.oncanplaythrough=finish;a.onerror=()=>{fail++;finish();};a.src=src;}else{const i=new Image();i.onload=finish;i.onerror=()=>{fail++;finish();};i.src=src;}});
+}
+function dataSelfTest(){
+  const errors=[];const ids=new Set(D.puzzles.map(x=>x.id));
+  if(D.puzzles.length!==15)errors.push('核心推理不是15项');
+  if(D.people.length!==8)errors.push('人物不是8名');
+  if(D.forum.length!==132)errors.push('论坛缓存不是132条');
+  D.puzzles.forEach(p=>{if(!p.type)errors.push(`${p.id}缺type`);if(!p.answer)errors.push(`${p.id}缺answer`);if(!Array.isArray(p.facts))errors.push(`${p.id}缺facts`);if(['text','number','time','evidenceText','timelinePerson'].includes(p.type)&&!p.acceptGroups)errors.push(`${p.id}缺acceptGroups`);if(['evidence','evidenceText'].includes(p.type)&&(!p.need||!p.evidenceChoices))errors.push(`${p.id}证据组合不完整`);if(['timeline','timelinePerson'].includes(p.type)&&(!p.answerOrder||!p.timelineItems))errors.push(`${p.id}时间线不完整`);});
+  D.endQuestions.forEach(q=>{if(!q.id||!q.acceptGroups)errors.push('终局规则缺失');});
+  Object.values(D.leads||{}).flat().forEach(x=>{if(x.app&&!appMap[x.app]&&!panels[x.app])errors.push(`提示引用未知入口 ${x.app}`);});
+  D.sideInvestigations.forEach(x=>{if(!D.people.some(p=>p.id===x.id)||!x.acceptGroups||!x.documents)errors.push(`人物核验异常 ${x.id}`);});
+  return errors;
+}
+function pureFlowTest(){
+  const errors=[];const tmp={stage:0,solved:[]};
+  for(const p of D.puzzles){if(p.stage>tmp.stage)errors.push(`${p.id}在阶段${tmp.stage}不可达`);tmp.solved.push(p.id);const n=tmp.solved.length;tmp.stage=n>=15?7:n>=14?6:n>=12?5:n>=10?4:n>=7?3:n>=5?2:n>=2?1:0;}
+  if(tmp.solved.length!==15||tmp.stage!==7)errors.push('主线无法推进到终局');
+  return errors;
+}
+function start(newGame=false){
+  if(newGame)S=initial();else load();
+  $('#boot').classList.add('hidden');$('#game').classList.remove('hidden');renderShell();home();save(false);resourceCheck();
+  const errs=[...dataSelfTest(),...pureFlowTest()];if(errs.length){console.error('ZERO_CALL_SELFTEST',errs);$('#resourceStatus').textContent=`数据自检 · ${errs.length}项异常`;$('#resourceStatus').className='resource-warn';}
+  if(newGame&&!S.introSeen)showIntro();
+}
+
+$$('[data-act]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.act==='new')start(true);
+  if(b.dataset.act==='continue'){if(load())start(false);else showModal('<h3>没有可继续的存档</h3><p>这台浏览器里还没有留下调查记录。</p>');}
+  if(b.dataset.act==='reset')showModal('<h3>重置案件？</h3><p>这会清除当前浏览器里的调查进度。建议先导出存档。</p><button id="confirmReset" class="danger">确认重置</button>');
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='confirmReset')reset();if(e.target.id==='modal')$('#modal').classList.add('hidden');});
+$$('[data-panel]').forEach(b=>b.onclick=()=>{S.activeApp='panel-'+b.dataset.panel;save(false);(panels[b.dataset.panel]||home)();renderShell();});
+$('#hintBtn').onclick=()=>hint();$('#saveBtn').onclick=exportSave;$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>{if(e.target.files[0])importSaveFile(e.target.files[0]);};
+$('#soundBtn').onclick=()=>{const a=$('#amb');if(a.paused){a.play().then(()=>$('#soundBtn').textContent='关闭雨夜环境').catch(()=>showModal('<h3>环境声未播放</h3><p>浏览器阻止了自动音频。声音不是通关条件，所有关键内容都有文字兜底。</p>'));}else{a.pause();$('#soundBtn').textContent='雨夜环境';}};
+$('.close').onclick=()=>$('#modal').classList.add('hidden');
+window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fallback){t.dataset.fallback='1';t.src='assets/images/archive.jpg';t.alt=(t.alt||'图片')+'（原图加载异常，已显示写实档案占位图）';}if(t&&t.tagName==='AUDIO'){const status=$('#resourceStatus');if(status){status.textContent='音频资源异常 · 已启用文字兜底';status.className='resource-warn';}}},true);
+setInterval(()=>{if($('#clock'))$('#clock').textContent=new Date().toLocaleString('zh-CN',{hour12:false});},1000);
+$('[data-act="continue"]').disabled=!(localStorage.getItem(SAVE)||localStorage.getItem(LEGACY_SAVE));
 })();
