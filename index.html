@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>零点来电｜网页侦探解谜</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="boot" class="boot"><div class="boot-card"><div class="boot-kicker">临江广播旧媒体数字化项目 · 档案副本</div><h1>零点来电</h1><p>十六年前被剪掉的47秒，到底是谁的声音？</p><div class="boot-photo"><img src="assets/images/hero.jpg" alt="临江广播档案修复终端"></div><div class="boot-actions"><button data-act="new">开始修复</button><button data-act="continue">继续调查</button><button data-act="reset" class="ghost">重置案件</button></div><p class="small">建议佩戴耳机，但所有关键音频均提供转录与波形替代；游戏不依赖真实邮箱或外部服务。遇到卡点时，右侧“调查方向”只告诉你去哪里查，不直接给答案。</p></div></div>
+<div id="game" class="game hidden">
+<header><div><strong>FM93.7 / ARCHIVE RECOVERY</strong><span id="clock">2026-08-21 00:00:00</span><span id="resourceStatus" class="resource-ok">本地档案资源 · 待自检</span></div><nav><button data-panel="home">终端</button><button data-panel="notes">调查笔记</button><button data-panel="bookmarks">收藏</button><button data-panel="people">人物</button><button data-panel="timeline">时间线</button><button data-panel="final">结案</button></nav><div class="header-actions"><button id="hintBtn">提示</button><button id="soundBtn">环境声</button><button id="saveBtn">导出</button><button id="importBtn">导入</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></header>
+<div class="progress"><span id="stageText"></span><div><i id="progressBar"></i></div><span id="solveText"></span></div>
+<main><aside id="apps"></aside><section id="view"></section><aside id="goal"></aside></main>
+<footer>《零点来电》 · 本地静态网页游戏 · 所有角色与事件均为虚构</footer></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="close">×</button><div id="modalBody"></div></div></div>
+<audio id="amb" loop src="assets/audio/rain_loop.wav"></audio><audio id="finalAudio" src="assets/audio/final_47s.wav"></audio>
+<script src="data.js"></script><script src="app.js"></script></body></html>
