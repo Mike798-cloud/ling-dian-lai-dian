@@ -4,11 +4,11 @@ window.ZERO_DATA={
       "id": "jianglan",
       "name": "江岚",
       "role": "《零点来电》主持人",
-      "public": "29岁，新闻专业出身。《零点来电》的主持人。她不擅长把夜晚说得轻松，却总能让电话那头的人把一句话说完。她习惯在节目结束后独自核对材料，哪怕那意味着越过内部流程。",
+      "public": "29岁，新闻专业出身，《零点来电》的主持人。她不擅长把夜晚说得轻松，也很少用“都会过去”安慰人；她更愿意把电话那头最后一句话听完，再在纸上认真写一遍名字。",
       "secret": "死前一周，她绕过常规审批调阅了2003年封存资料，并在自己的编辑草案里写下：“如果一段声音被剪掉，先问是谁害怕它被听见。”",
       "lie": "她去旧塔不是临时起意。有人用那47秒把她重新引回了十六年前没有结束的事。",
       "images": [
-        "person_jianglan_1.jpg",
+        "person_jianglan_1_v23.jpg",
         "person_jianglan_2.jpg",
         "person_jianglan_3.jpg"
       ],
@@ -24,11 +24,11 @@ window.ZERO_DATA={
       "id": "luchen",
       "name": "陆沉",
       "role": "节目制作人",
-      "public": "32岁，节目制作人，也是江岚多年的搭档。他熟悉她每一次停顿、每一段片尾音乐，甚至知道她什么时候会在演播室里忘记吃晚饭。",
+      "public": "32岁，节目制作人，也是江岚多年的搭档。他熟悉她每一次停顿、每一段片尾音乐，也记得她忙起来会把冷掉的晚饭推到调音台最右边。熟悉一个人的工作习惯，有时像亲近，有时也像握着一把别人没有的钥匙。",
       "secret": "父亲曾是2003年值班技术负责人。这个姓氏把他和那场旧事故绑在一起，比他愿意承认的更早。",
       "lie": "他删过论坛里的住址帖，确实是在保护江岚；但这份保护无法解释00:42之后那段没有任何台内记录的时间。",
       "images": [
-        "person_luchen_1.jpg",
+        "person_luchen_1_v23.jpg",
         "person_luchen_2.jpg",
         "person_luchen_3.jpg"
       ],
@@ -48,7 +48,7 @@ window.ZERO_DATA={
       "secret": "2010年的检修存在严重违规。他害怕旧塔再次出事，也害怕所有责任最后只落到自己一个人身上。",
       "lie": "他提供过错误设备状态，但维护口的水泥封层始终完整。隐瞒违规，和制造一条不存在的逃生通道，是两回事。",
       "images": [
-        "person_jiheng_1.jpg",
+        "person_jiheng_1_v23.jpg",
         "person_jiheng_2.jpg",
         "person_jiheng_3.jpg"
       ],
@@ -68,7 +68,7 @@ window.ZERO_DATA={
       "secret": "2003年旧事故的新闻稿被要求删改时，她选择了妥协。十七处修改后来成了她最不愿重看的页面。",
       "lie": "她改过稿，也为此沉默过很多年；但职业上的怯懦不能被偷换成谋杀协作。",
       "images": [
-        "person_suman_1.jpg",
+        "person_suman_1_v23.jpg",
         "person_suman_2.jpg",
         "person_suman_3.jpg"
       ],
@@ -87,7 +87,7 @@ window.ZERO_DATA={
       "secret": "00:17的匿名来电者是她弟弟秦川。2003年的非法接线旧事让这个名字一直像一根刺。",
       "lie": "她删掉号码抄录，是想把弟弟从旧案里藏起来；这份亲情上的偏袒必须被核验，但不能直接等同于帮助杀人。",
       "images": [
-        "person_qinyue_1.jpg",
+        "person_qinyue_1_v23.jpg",
         "person_qinyue_2.jpg",
         "person_qinyue_3.jpg"
       ],
@@ -107,7 +107,7 @@ window.ZERO_DATA={
       "secret": "案发夜属于无证夜间运营。00:34，他确实载过江岚去往旧塔方向。",
       "lie": "他否认载客，是怕罚款和停运，不是因为他知道旧塔里后来发生了什么。",
       "images": [
-        "person_hewen_1.jpg",
+        "person_hewen_1_v23.jpg",
         "person_hewen_2.jpg",
         "person_hewen_3.jpg"
       ],
@@ -125,7 +125,7 @@ window.ZERO_DATA={
       "secret": "他保留了案发夜未公开的原片，其中旧塔灯光和电视整点画面给出了独立时间基准。",
       "lie": "他没有看见凶手，只看见了光。照片能证明时间，却不能替他看见没有发生在镜头里的事。",
       "images": [
-        "person_chenyu_1.jpg",
+        "person_chenyu_1_v23.jpg",
         "person_chenyu_2.jpg",
         "person_chenyu_3.jpg"
       ],
@@ -144,7 +144,7 @@ window.ZERO_DATA={
       "secret": "2003年参与过信息压制和档案销毁。这是严重责任，也是他多年回避的过去。",
       "lie": "他对旧案负有责任，但2010案发关键时段有独立在场记录。旧罪不能被方便地拿来替代新案证据。",
       "images": [
-        "person_liangqi_1.jpg",
+        "person_liangqi_1_v23.jpg",
         "person_liangqi_2.jpg",
         "person_liangqi_3.jpg"
       ],
@@ -1571,7 +1571,8 @@ window.ZERO_DATA={
           "节目结束之前"
         ]
       ],
-      "afterText": "剪辑点靠近片尾。有人不是想改写整期节目，只想让最后那一点东西永远没人听见。"
+      "afterText": "剪辑点靠近片尾。你在波形草稿上留下的记号和转录断点落在同一段：有人不是想改写整期节目，只想让最后那一点东西永远没人听见。",
+      "requiresAudioMarker": true
     },
     {
       "id": "p3",
@@ -2161,7 +2162,7 @@ window.ZERO_DATA={
       "id": "p15",
       "title": "47秒为什么被剪",
       "stage": 6,
-      "prompt": "回到最初那47秒。请选择它一旦公开会同时暴露的三条核心信息。",
+      "prompt": "回到最初那47秒。先在声音分析台完成一次“波形/转录/来源”复核，再选择它一旦公开会同时暴露的三条核心信息。",
       "type": "evidence",
       "options": [],
       "answer": "同时暴露秦川、T7和2003调查方向",
@@ -2204,7 +2205,8 @@ window.ZERO_DATA={
         "t7",
         "2003"
       ],
-      "afterText": "四十七秒没有说出凶手的名字。它更危险：它把一个人、一个入口和一桩被改写的旧事故同时放回了同一句话里。"
+      "afterText": "四十七秒没有说出凶手的名字。它更危险：它把一个人、一个入口和一桩被改写的旧事故同时放回了同一句话里。",
+      "requiresAudioReview": true
     }
   ],
   "endQuestions": [
@@ -2824,17 +2826,20 @@ window.ZERO_DATA={
         {
           "id": "hotline",
           "source": "热线纸本原件",
-          "text": "00:17记录曾短暂出现“Q.C.”及117线路。"
+          "text": "00:17记录曾短暂出现“Q.C.”及117线路。",
+          "kind": "原始记录"
         },
         {
           "id": "family",
           "source": "旧人事紧急联系人附件",
-          "text": "秦悦的紧急联系人栏曾登记弟弟秦川。"
+          "text": "秦悦的紧急联系人栏曾登记弟弟秦川。",
+          "kind": "独立旁证"
         },
         {
           "id": "shift",
           "source": "当晚排班表",
-          "text": "秦悦当晚确实在热线岗位，排班时间覆盖整期节目。"
+          "text": "秦悦当晚确实在热线岗位，排班时间覆盖整期节目。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -2863,17 +2868,20 @@ window.ZERO_DATA={
         {
           "id": "meter",
           "source": "计价器底联",
-          "text": "00:34上客，目的地方向记录为旧塔山路。"
+          "text": "00:34上客，目的地方向记录为旧塔山路。",
+          "kind": "原始记录"
         },
         {
           "id": "permit",
           "source": "交通稽查旧记录",
-          "text": "何闻当月没有夜间营运许可。"
+          "text": "何闻当月没有夜间营运许可。",
+          "kind": "独立旁证"
         },
         {
           "id": "weather",
           "source": "气象站雨量表",
-          "text": "00:20—01:20城区持续强降雨。"
+          "text": "00:20—01:20城区持续强降雨。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -2902,17 +2910,20 @@ window.ZERO_DATA={
         {
           "id": "draft",
           "source": "V1采访草稿",
-          "text": "保留23:41风险报告与23:47广播警告。"
+          "text": "保留23:41风险报告与23:47广播警告。",
+          "kind": "原始记录"
         },
         {
           "id": "cms",
           "source": "CMS主编批示",
-          "text": "公共编辑账号下留下“删事故前风险信息”的批示。"
+          "text": "公共编辑账号下留下“删事故前风险信息”的批示。",
+          "kind": "独立旁证"
         },
         {
           "id": "alumni",
           "source": "大学校友册",
-          "text": "苏曼与江岚同届新闻专业毕业。"
+          "text": "苏曼与江岚同届新闻专业毕业。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -2940,17 +2951,20 @@ window.ZERO_DATA={
         {
           "id": "repair",
           "source": "2010检修单",
-          "text": "季衡负责的检修记录存在缺项签字。"
+          "text": "季衡负责的检修记录存在缺项签字。",
+          "kind": "原始记录"
         },
         {
           "id": "seal",
           "source": "2008/2010封层照片对照",
-          "text": "水泥裂纹位置连续，维护口没有重新开启。"
+          "text": "水泥裂纹位置连续，维护口没有重新开启。",
+          "kind": "独立旁证"
         },
         {
           "id": "expense",
           "source": "旧设备报销单",
-          "text": "季衡曾报销过T7电缆标签和绝缘手套。"
+          "text": "季衡曾报销过T7电缆标签和绝缘手套。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -2981,17 +2995,20 @@ window.ZERO_DATA={
         {
           "id": "approval",
           "source": "2003封存流程签批页",
-          "text": "梁启在事故信息压制和封存流程上留下签名。"
+          "text": "梁启在事故信息压制和封存流程上留下签名。",
+          "kind": "原始记录"
         },
         {
           "id": "meeting",
           "source": "2010退休干部会议材料",
-          "text": "案发关键时段梁启在另一地点签到，照片时间戳可独立核验。"
+          "text": "案发关键时段梁启在另一地点签到，照片时间戳可独立核验。",
+          "kind": "独立旁证"
         },
         {
           "id": "speech",
           "source": "2009周年庆致辞",
-          "text": "梁启曾在周年庆公开称“安全播出是第一责任”。"
+          "text": "梁启曾在周年庆公开称“安全播出是第一责任”。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -3024,17 +3041,20 @@ window.ZERO_DATA={
         {
           "id": "exif",
           "source": "原片EXIF与电视整点照片",
-          "text": "相机时间可与独立电视整点画面互相校验。"
+          "text": "相机时间可与独立电视整点画面互相校验。",
+          "kind": "原始记录"
         },
         {
           "id": "visibility",
           "source": "旧塔雨夜原片",
-          "text": "画面只拍到灯光和雨幕，没有可辨认的人脸或车牌。"
+          "text": "画面只拍到灯光和雨幕，没有可辨认的人脸或车牌。",
+          "kind": "独立旁证"
         },
         {
           "id": "license",
           "source": "摄影工作室营业执照",
-          "text": "陈屿的工作室距离旧塔山路约1.8公里。"
+          "text": "陈屿的工作室距离旧塔山路约1.8公里。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -3067,17 +3087,20 @@ window.ZERO_DATA={
         {
           "id": "moderation",
           "source": "论坛管理记录",
-          "text": "被删内容包含江岚住址与手机号，删除行为有明确隐私保护理由。"
+          "text": "被删内容包含江岚住址与手机号，删除行为有明确隐私保护理由。",
+          "kind": "原始记录"
         },
         {
           "id": "production",
           "source": "节目制作日志",
-          "text": "陆沉00:42后没有新的台内操作记录，时间空白仍需另行解释。"
+          "text": "陆沉00:42后没有新的台内操作记录，时间空白仍需另行解释。",
+          "kind": "独立旁证"
         },
         {
           "id": "colleague",
           "source": "同事聊天备份",
-          "text": "陆沉曾提醒江岚“不要一个人去旧塔”。"
+          "text": "陆沉曾提醒江岚“不要一个人去旧塔”。",
+          "kind": "背景资料"
         }
       ],
       "needDocs": [
@@ -3098,7 +3121,14 @@ window.ZERO_DATA={
         "北门电话"
       ],
       "label": "临江电信维护镜像",
-      "blurb": "一份旧线路维护镜像没有出现在桌面上，但搜索缓存仍保存着入口。"
+      "blurb": "一份旧线路维护镜像没有出现在桌面上，但搜索缓存仍保存着入口。",
+      "hitTitle": "LJ04 固定终端维护页（缓存残片）",
+      "hitBody": "页面标题已经损坏，只剩“117”和一段迁移备注；缓存服务器仍能尝试恢复。",
+      "paths": [
+        "telco://lj04/maint/117",
+        "lj04/117",
+        "maint/117"
+      ]
     },
     "news": {
       "stage": 2,
@@ -3110,7 +3140,14 @@ window.ZERO_DATA={
         "风险报告"
       ],
       "label": "临江新闻历史库",
-      "blurb": "历史CMS的旧版本页面仍可从缓存索引进入。"
+      "blurb": "历史CMS的旧版本页面仍可从缓存索引进入。",
+      "hitTitle": "临江新闻旧版稿件索引 / 2003-08",
+      "hitBody": "一个被新版CMS替换掉的历史版本入口仍留在搜索缓存里。",
+      "paths": [
+        "cms://linjiang-news/history/2003",
+        "news/history/2003",
+        "history/2003"
+      ]
     },
     "tower": {
       "stage": 2,
@@ -3122,7 +3159,14 @@ window.ZERO_DATA={
         "中继塔"
       ],
       "label": "旧塔设备系统",
-      "blurb": "设备维护页没有公开导航，只留下一个老旧的内部入口。"
+      "blurb": "设备维护页没有公开导航，只留下一个老旧的内部入口。",
+      "hitTitle": "relay-maint / T7 / retired",
+      "hitBody": "设备维护索引里出现一个公开结构图没有的编号，入口状态标记为“已退役”。",
+      "paths": [
+        "relay://old-tower/T7",
+        "old-tower/T7",
+        "relay/T7"
+      ]
     },
     "oa": {
       "stage": 3,
@@ -3134,7 +3178,14 @@ window.ZERO_DATA={
         "同步失败"
       ],
       "label": "电台内部OA镜像",
-      "blurb": "一条设备日志链接指向已经下线的OA镜像。"
+      "blurb": "一条设备日志链接指向已经下线的OA镜像。",
+      "hitTitle": "power-gate-log（旧内网页面）",
+      "hitBody": "设备页底部残留一个门禁与供电日志路径，域名已经失效，但镜像仍可恢复。",
+      "paths": [
+        "intra://fm937/oa/power/gate-log",
+        "oa/power/gate-log",
+        "power/gate-log"
+      ]
     },
     "lab": {
       "stage": 3,
@@ -3146,7 +3197,14 @@ window.ZERO_DATA={
         "窒息"
       ],
       "label": "法医/技术检验副本",
-      "blurb": "案件数字化目录里夹着一份未显示在首页的检验副本。"
+      "blurb": "案件数字化目录里夹着一份未显示在首页的检验副本。",
+      "hitTitle": "LJ-2010-0821 技术检验附件",
+      "hitBody": "案件数字化目录里有一份没有出现在首页目录树中的工作底稿副本。",
+      "paths": [
+        "case://forensic/LJ-2010-0821",
+        "forensic/2010-0821",
+        "case/2010-0821"
+      ]
     },
     "mail": {
       "stage": 4,
@@ -3163,7 +3221,14 @@ window.ZERO_DATA={
         "陆沉"
       ],
       "label": "调查请求箱",
-      "blurb": "人物档案里有一些需要双来源核验的补充请求。"
+      "blurb": "人物档案里有一些需要双来源核验的补充请求。",
+      "hitTitle": "人物补充核验请求 / cross-check",
+      "hitBody": "人物档案引用了几份“需双来源确认”的补充请求，原入口没有加入收藏夹。",
+      "paths": [
+        "case://verification/inbox",
+        "verification/inbox",
+        "cross-check"
+      ]
     },
     "forum": {
       "stage": 0,
@@ -3176,7 +3241,14 @@ window.ZERO_DATA={
         "夜班听众"
       ],
       "label": "临江生活论坛旧缓存",
-      "blurb": "搜索快照里还能看到一个早已改版的本地论坛入口。它并没有被收进档案桌面的收藏夹。"
+      "blurb": "搜索快照里还能看到一个早已改版的本地论坛入口。它并没有被收进档案桌面的收藏夹。",
+      "hitTitle": "临江生活论坛旧缓存 / BBS镜像",
+      "hitBody": "搜索快照里残留一个本地论坛旧域名。大多数帖子和案件无关，像一座城市正常留下的噪声。",
+      "paths": [
+        "bbs://linjiang-life/cache",
+        "linjiang-life/bbs",
+        "bbs/cache"
+      ]
     }
   },
   "endingCopy": {
