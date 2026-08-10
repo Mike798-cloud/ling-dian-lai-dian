@@ -1,4 +1,4 @@
-window.ZERO_DATA = {
+window.ZERO_DATA={
   "people": [
     {
       "id": "jianglan",
@@ -11,6 +11,13 @@ window.ZERO_DATA = {
         "person_jianglan_1.jpg",
         "person_jianglan_2.jpg",
         "person_jianglan_3.jpg"
+      ],
+      "quote": "“如果一段声音被剪掉，先问是谁害怕它被听见。”",
+      "memory": "她在节目结束后常把最后一盏灯留给自己。很多人记得她的声音，却很少有人知道她听完一通电话以后，会在纸上把来电者最后一句话再抄一遍。",
+      "relations": [
+        "陆沉｜多年搭档",
+        "苏曼｜大学同学",
+        "秦悦｜热线同事"
       ]
     },
     {
@@ -24,6 +31,13 @@ window.ZERO_DATA = {
         "person_luchen_1.jpg",
         "person_luchen_2.jpg",
         "person_luchen_3.jpg"
+      ],
+      "quote": "“我只是想让她别再往下查。”",
+      "memory": "他能凭江岚一次呼吸判断该不该提前垫音乐。太熟悉一个人的工作习惯，有时像亲近，有时也像握着一把别人没有的钥匙。",
+      "relations": [
+        "江岚｜多年搭档",
+        "父亲｜2003值班技术负责人",
+        "秦悦｜节目同事"
       ]
     },
     {
@@ -37,6 +51,13 @@ window.ZERO_DATA = {
         "person_jiheng_1.jpg",
         "person_jiheng_2.jpg",
         "person_jiheng_3.jpg"
+      ],
+      "quote": "“机器坏了会报警，人不会。”",
+      "memory": "旧塔每一段线缆他都叫得出名字。说到2003年时，他第一次把手从图纸上移开。",
+      "relations": [
+        "梁启｜旧管理层",
+        "陆沉父亲｜旧技术岗位",
+        "江岚｜2010检修资料调阅人"
       ]
     },
     {
@@ -50,6 +71,12 @@ window.ZERO_DATA = {
         "person_suman_1.jpg",
         "person_suman_2.jpg",
         "person_suman_3.jpg"
+      ],
+      "quote": "“我删过稿，但我没有忘记原稿。”",
+      "memory": "她和江岚在大学里常为了一个标题争到凌晨。十六年后，她仍把最早那版事故稿夹在一本已经停刊的杂志里。",
+      "relations": [
+        "江岚｜大学同学",
+        "梁启｜旧稿封存链相关人"
       ]
     },
     {
@@ -63,6 +90,13 @@ window.ZERO_DATA = {
         "person_qinyue_1.jpg",
         "person_qinyue_2.jpg",
         "person_qinyue_3.jpg"
+      ],
+      "quote": "“热线是别人的秘密，我没想到最后轮到我自己的。”",
+      "memory": "她能记住陌生人的声音，却把弟弟的名字从记录里删掉。那一笔不是技术错误，是一个姐姐仓促做出的选择。",
+      "relations": [
+        "秦川｜弟弟",
+        "江岚｜节目同事",
+        "陆沉｜节目同事"
       ]
     },
     {
@@ -76,6 +110,11 @@ window.ZERO_DATA = {
         "person_hewen_1.jpg",
         "person_hewen_2.jpg",
         "person_hewen_3.jpg"
+      ],
+      "quote": "“她上车的时候一直攥着一个旧U盘。”",
+      "memory": "夜班司机见过太多人在雨里上车。他原本以为江岚也只是其中一个，直到十六年后有人拿着小票来问那趟路。",
+      "relations": [
+        "江岚｜案发夜乘客"
       ]
     },
     {
@@ -89,6 +128,12 @@ window.ZERO_DATA = {
         "person_chenyu_1.jpg",
         "person_chenyu_2.jpg",
         "person_chenyu_3.jpg"
+      ],
+      "quote": "“我没有拍到人。我只拍到那盏灯什么时候亮着。”",
+      "memory": "他喜欢拍雨，因为雨会把多余的东西擦掉。案发夜的照片也是这样：没有凶手，只有一盏灯、一块时间戳和无法替镜头补写的空白。",
+      "relations": [
+        "旧塔｜长期拍摄地点",
+        "江岚｜无直接私人关系"
       ]
     },
     {
@@ -102,6 +147,13 @@ window.ZERO_DATA = {
         "person_liangqi_1.jpg",
         "person_liangqi_2.jpg",
         "person_liangqi_3.jpg"
+      ],
+      "quote": "“有些文件封存久了，人会误以为责任也一起封住了。”",
+      "memory": "退休后他仍留着那只旧皮包。不是因为念旧，而是里面几张签过名字的纸让他始终无法真正把2003年放下。",
+      "relations": [
+        "季衡｜旧技术体系",
+        "苏曼｜旧新闻封存链",
+        "秦川｜2003警告事件相关人"
       ]
     }
   ],
@@ -1490,7 +1542,8 @@ window.ZERO_DATA = {
           "47",
           "四十七"
         ]
-      ]
+      ],
+      "afterText": "四十七秒很短，短到一首歌还没唱完；也足够长，长到一个人把十六年前重新说一遍。"
     },
     {
       "id": "p2",
@@ -1517,14 +1570,15 @@ window.ZERO_DATA = {
           "结束语前",
           "节目结束之前"
         ]
-      ]
+      ],
+      "afterText": "剪辑点靠近片尾。有人不是想改写整期节目，只想让最后那一点东西永远没人听见。"
     },
     {
       "id": "p3",
       "title": "线路编号",
       "stage": 1,
-      "prompt": "LJ-04-117不是日期。请解释“04”和“117”分别代表什么。",
-      "type": "text",
+      "prompt": "LJ-04-117不是日期。把编号拆开：04代表哪一级交换区？117又是什么？",
+      "type": "fields",
       "options": [],
       "answer": "第四交换区117终端",
       "facts": [
@@ -1549,14 +1603,45 @@ window.ZERO_DATA = {
           "终端117",
           "117号终端"
         ]
-      ]
+      ],
+      "fields": [
+        {
+          "id": "area",
+          "label": "04 的含义",
+          "placeholder": "例如：第……交换区",
+          "acceptGroups": [
+            [
+              "第四交换区",
+              "04交换区",
+              "4号交换区",
+              "第四区",
+              "4交换区"
+            ]
+          ]
+        },
+        {
+          "id": "terminal",
+          "label": "117 的含义",
+          "placeholder": "例如：……终端",
+          "acceptGroups": [
+            [
+              "117终端",
+              "117线路",
+              "终端117",
+              "117号终端",
+              "117固定终端"
+            ]
+          ]
+        }
+      ],
+      "afterText": "一串号码被拆开以后，不再像暗号。它只是城市里一条曾经真实响过的线路。"
     },
     {
       "id": "p4",
       "title": "公话真实位置",
       "stage": 1,
-      "prompt": "数据库仍写着“总站北门”，但线路后来被挪走了。2010年00:17的匿名电话实际上从哪里打出？",
-      "type": "text",
+      "prompt": "数据库还写着“总站北门”。请写下00:17来电的真实位置，并选出两份能够共同证明“线路已经搬走”的材料。",
+      "type": "evidenceText",
       "options": [],
       "answer": "北门24小时便利店",
       "facts": [
@@ -1568,7 +1653,7 @@ window.ZERO_DATA = {
         "搜“总站 公话 拆”。",
         "论坛明确说线路接进了便利店。"
       ],
-      "placeholder": "输入地点",
+      "placeholder": "输入真实地点",
       "acceptGroups": [
         [
           "北门24小时便利店",
@@ -1576,7 +1661,33 @@ window.ZERO_DATA = {
           "北门便利店",
           "便利店"
         ]
-      ]
+      ],
+      "evidenceChoices": [
+        {
+          "id": "maintMove",
+          "label": "电信维护备注：2009-11公话亭外壳拆除，117线路转接至毗邻24小时便利店",
+          "requiresView": "phone"
+        },
+        {
+          "id": "forumMove",
+          "label": "本地旧帖：总站北门公话拆走后，旁边便利店仍能接到原线路的响铃",
+          "requiresView": "forum"
+        },
+        {
+          "id": "oldAddress",
+          "label": "旧数据库地址字段：总站北门公话亭",
+          "requiresView": "phone"
+        },
+        {
+          "id": "busMap",
+          "label": "总站导览图：北门仍标注“公共电话”图标"
+        }
+      ],
+      "need": [
+        "maintMove",
+        "forumMove"
+      ],
+      "afterText": "地址栏没有撒谎，它只是停在了过去。真正被挪走的，是那根还在继续响铃的线。"
     },
     {
       "id": "p5",
@@ -1598,11 +1709,13 @@ window.ZERO_DATA = {
       "evidenceChoices": [
         {
           "id": "coat",
-          "label": "2009周年庆：银灰防雨外套只向FM93.7在职员工发放"
+          "label": "2009周年庆：银灰防雨外套只向FM93.7在职员工发放",
+          "requiresView": "radio"
         },
         {
           "id": "witness",
-          "label": "便利店目击：来电者穿银灰防雨外套"
+          "label": "便利店目击：来电者穿银灰防雨外套",
+          "requiresView": "forum"
         },
         {
           "id": "accent",
@@ -1616,7 +1729,8 @@ window.ZERO_DATA = {
       "need": [
         "coat",
         "witness"
-      ]
+      ],
+      "afterText": "雨衣只是衣服。可当一件不对外出售的东西出现在凌晨的便利店里，它便替一个陌生人留下了单位的影子。"
     },
     {
       "id": "p6",
@@ -1653,7 +1767,8 @@ window.ZERO_DATA = {
         "report",
         "warning",
         "public"
-      ]
+      ],
+      "afterText": "时间戳不会替死者伸冤，却会让“事故发生以后才接报”这句话失去立足之地。"
     },
     {
       "id": "p7",
@@ -1681,7 +1796,8 @@ window.ZERO_DATA = {
           "第七号转接",
           "第7号转接标记"
         ]
-      ]
+      ],
+      "afterText": "七码终于从都市传闻里掉回了地面：不是密码，不是频道，只是一间被编号为T7的旧转接室。"
     },
     {
       "id": "p8",
@@ -1703,11 +1819,13 @@ window.ZERO_DATA = {
       "evidenceChoices": [
         {
           "id": "sealed",
-          "label": "2008改造记录：T7维护口以水泥永久封闭"
+          "label": "2008改造记录：T7维护口以水泥永久封闭",
+          "requiresView": "tower"
         },
         {
           "id": "intact",
-          "label": "2010现场照片：封层完整，无新开凿痕迹"
+          "label": "2010现场照片：封层完整，无新开凿痕迹",
+          "requiresView": "tower"
         },
         {
           "id": "fee",
@@ -1721,14 +1839,15 @@ window.ZERO_DATA = {
       "need": [
         "sealed",
         "intact"
-      ]
+      ],
+      "afterText": "有一条通道，和有人能从那条通道离开，是两件完全不同的事。旧塔第一次少了一个方便的“密室解释”。"
     },
     {
       "id": "p9",
       "title": "触电时间矛盾",
       "stage": 3,
-      "prompt": "法医给出的最晚死亡时间是01:03，高压支路01:11才恢复。危险电压至少晚了多少分钟？",
-      "type": "number",
+      "prompt": "把两个时间源放在一起：法医给出的最晚死亡时间、高压恢复时间，以及两者至少相差多少分钟。",
+      "type": "fields",
       "options": [],
       "answer": "危险电压恢复在推定死亡时间之后",
       "facts": [
@@ -1747,14 +1866,54 @@ window.ZERO_DATA = {
           "8",
           "八"
         ]
-      ]
+      ],
+      "fields": [
+        {
+          "id": "death",
+          "label": "最晚死亡时间",
+          "placeholder": "HH:MM",
+          "acceptGroups": [
+            [
+              "01:03",
+              "1:03",
+              "0103"
+            ]
+          ]
+        },
+        {
+          "id": "power",
+          "label": "危险电压恢复",
+          "placeholder": "HH:MM",
+          "acceptGroups": [
+            [
+              "01:11",
+              "1:11",
+              "0111"
+            ]
+          ]
+        },
+        {
+          "id": "gap",
+          "label": "至少相差",
+          "placeholder": "分钟数",
+          "acceptGroups": [
+            [
+              "8",
+              "八",
+              "8分钟",
+              "八分钟"
+            ]
+          ]
+        }
+      ],
+      "afterText": "电击仍然发生过，但它来得太晚。一个看起来最醒目的伤口，第一次被从“死因”两个字里拿了出去。"
     },
     {
       "id": "p10",
       "title": "真正死因",
       "stage": 3,
-      "prompt": "电击发生得太晚，镇静剂又不足致死。结合完整底稿，请写出最合理的直接死亡机制。",
-      "type": "text",
+      "prompt": "电击太晚，镇静剂也不足致死。写出最合理的直接死亡机制，并选择能把这个结论托住的两份检验材料。",
+      "type": "evidenceText",
       "options": [],
       "answer": "机械性窒息",
       "facts": [
@@ -1773,7 +1932,40 @@ window.ZERO_DATA = {
           "机械性窒息",
           "窒息"
         ]
-      ]
+      ],
+      "evidenceChoices": [
+        {
+          "id": "asphyxia",
+          "label": "完整法医底稿：颈部与口鼻征象支持机械性窒息方向",
+          "requiresView": "lab"
+        },
+        {
+          "id": "drugLow",
+          "label": "毒理：镇静剂浓度不足以单独致死",
+          "requiresView": "lab"
+        },
+        {
+          "id": "powerLate",
+          "label": "电气复核：危险电压01:11才恢复，晚于死亡窗口",
+          "requiresView": "lab"
+        },
+        {
+          "id": "shock",
+          "label": "右手存在电击损伤",
+          "requiresView": "lab"
+        }
+      ],
+      "needAny": [
+        [
+          "asphyxia",
+          "drugLow"
+        ],
+        [
+          "asphyxia",
+          "powerLate"
+        ]
+      ],
+      "afterText": "尸检没有替江岚说最后一句话。它只是安静地排除了两个更容易被相信的答案。"
     },
     {
       "id": "p11",
@@ -1807,7 +1999,8 @@ window.ZERO_DATA = {
         },
         {
           "id": "oldjob",
-          "label": "旧资料：秦川2003年在总站附近工作并知道T7"
+          "label": "旧资料：秦川2003年在总站附近工作并知道T7",
+          "requiresView": "tower"
         },
         {
           "id": "coat",
@@ -1821,14 +2014,15 @@ window.ZERO_DATA = {
       "need": [
         "qinyue",
         "oldjob"
-      ]
+      ],
+      "afterText": "匿名电话终于有了名字。秦悦删掉号码的那一刻，保护的是弟弟，不是凶手。"
     },
     {
       "id": "p12",
       "title": "2003误播真相",
       "stage": 4,
-      "prompt": "请把“违法接入”和“警告内容真假”分开。2003年的所谓“误播”本质是什么？",
-      "type": "text",
+      "prompt": "把2003年的因果链重新排好，再用一句话说明：为什么“非法接入”不能等同于“虚假警告”？",
+      "type": "causalText",
       "options": [],
       "answer": "秦川非法接入T7发出的真实风险警告",
       "facts": [
@@ -1841,7 +2035,7 @@ window.ZERO_DATA = {
         "把秦川、T7、六码头串起来。",
         "他非法接线，但警告内容是真的。"
       ],
-      "placeholder": "用一句话说明",
+      "placeholder": "例如：秦川虽然……但警告……",
       "acceptGroups": [
         [
           "秦川"
@@ -1852,12 +2046,37 @@ window.ZERO_DATA = {
           "旧转接"
         ],
         [
-          "真实风险警告",
-          "真实警告",
-          "风险警告是真的",
+          "真实",
+          "真的",
+          "风险警告",
           "警告内容真实"
         ]
-      ]
+      ],
+      "timelineItems": [
+        {
+          "id": "labelled",
+          "label": "事后公开材料把广播定性为“误播”，事故前风险信息被删去"
+        },
+        {
+          "id": "risk",
+          "label": "23:41 无码头风险报告进入新闻草稿"
+        },
+        {
+          "id": "t7",
+          "label": "秦川通过T7旧转接系统非法接入广播"
+        },
+        {
+          "id": "warning",
+          "label": "23:47 广播播出“停止发船”的真实风险警告"
+        }
+      ],
+      "answerOrder": [
+        "risk",
+        "t7",
+        "warning",
+        "labelled"
+      ],
+      "afterText": "违法的是进入广播的方式，不是他喊出的危险。十六年前真正被剪掉的，先是“警告发生在事故之前”这件事。"
     },
     {
       "id": "p13",
@@ -1885,7 +2104,8 @@ window.ZERO_DATA = {
           "1:04",
           "0104"
         ]
-      ]
+      ],
+      "afterText": "00:53没有消失。它只是被一只慢了十一分钟的钟写错了名字。校正以后，那一刻落在01:04。"
     },
     {
       "id": "p14",
@@ -1934,7 +2154,8 @@ window.ZERO_DATA = {
         [
           "陆沉"
         ]
-      ]
+      ],
+      "afterText": "当所有钟被摆回同一条线上，嫌疑不再来自“谁看起来最可疑”，而来自一个无法解释的时间空洞。"
     },
     {
       "id": "p15",
@@ -1956,15 +2177,18 @@ window.ZERO_DATA = {
       "evidenceChoices": [
         {
           "id": "qinchuan",
-          "label": "匿名者秦川的身份"
+          "label": "匿名者秦川的身份",
+          "requiresSolved": "p11"
         },
         {
           "id": "t7",
-          "label": "T7 / 第7号旧转接室"
+          "label": "T7 / 第7号旧转接室",
+          "requiresSolved": "p7"
         },
         {
           "id": "2003",
-          "label": "2003年真实风险警告与旧案调查方向"
+          "label": "2003年真实风险警告与旧案调查方向",
+          "requiresSolved": "p12"
         },
         {
           "id": "address",
@@ -1979,7 +2203,8 @@ window.ZERO_DATA = {
         "qinchuan",
         "t7",
         "2003"
-      ]
+      ],
+      "afterText": "四十七秒没有说出凶手的名字。它更危险：它把一个人、一个入口和一桩被改写的旧事故同时放回了同一句话里。"
     }
   ],
   "endQuestions": [
@@ -2002,7 +2227,31 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "写出这47秒同时暴露了什么",
-      "modelAnswer": "它同时暴露秦川、T7和2003旧事故的调查方向。"
+      "modelAnswer": "它同时暴露秦川、T7和2003旧事故的调查方向。",
+      "section": "声音缺口",
+      "evidenceChoices": [
+        {
+          "id": "backup",
+          "label": "自动备份比公开版多47秒"
+        },
+        {
+          "id": "qinchuan",
+          "label": "匿名者身份链：秦川/T7"
+        },
+        {
+          "id": "warning",
+          "label": "2003风险警告早于事故公开叙述"
+        },
+        {
+          "id": "address",
+          "label": "论坛中的江岚住址（无关隐私）"
+        }
+      ],
+      "need": [
+        "backup",
+        "qinchuan",
+        "warning"
+      ]
     },
     {
       "id": "q2",
@@ -2020,7 +2269,26 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "用设备/位置名称回答",
-      "modelAnswer": "第7号旧转接标记，也就是T7。"
+      "modelAnswer": "第7号旧转接标记，也就是T7。",
+      "section": "2003旧案",
+      "evidenceChoices": [
+        {
+          "id": "repair",
+          "label": "旧塔维修表：T7电缆/转接面板"
+        },
+        {
+          "id": "structure",
+          "label": "旧结构资料：第7号转接标记"
+        },
+        {
+          "id": "rumor",
+          "label": "论坛传闻：旧塔有“地下通道”"
+        }
+      ],
+      "need": [
+        "repair",
+        "structure"
+      ]
     },
     {
       "id": "q3",
@@ -2040,7 +2308,31 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "说明谁、通过什么、播了什么",
-      "modelAnswer": "秦川非法接入T7，播出了内容真实的风险警告。"
+      "modelAnswer": "秦川非法接入T7，播出了内容真实的风险警告。",
+      "section": "2003旧案",
+      "evidenceChoices": [
+        {
+          "id": "v1",
+          "label": "V1草稿：23:41已有风险报告"
+        },
+        {
+          "id": "warning",
+          "label": "23:47广播“停止发船”警告"
+        },
+        {
+          "id": "qinchuan",
+          "label": "秦川通过T7非法接入的身份链"
+        },
+        {
+          "id": "v3",
+          "label": "公开稿：事故后才接报"
+        }
+      ],
+      "need": [
+        "v1",
+        "warning",
+        "qinchuan"
+      ]
     },
     {
       "id": "q4",
@@ -2052,7 +2344,32 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "输入直接死亡机制",
-      "modelAnswer": "机械性窒息。"
+      "modelAnswer": "机械性窒息。",
+      "section": "2010死亡",
+      "evidenceChoices": [
+        {
+          "id": "autopsy",
+          "label": "法医底稿：机械性窒息征象"
+        },
+        {
+          "id": "drug",
+          "label": "毒理：镇静剂不足致死"
+        },
+        {
+          "id": "shock",
+          "label": "右手电击损伤"
+        }
+      ],
+      "needAny": [
+        [
+          "autopsy",
+          "drug"
+        ],
+        [
+          "autopsy",
+          "shock"
+        ]
+      ]
     },
     {
       "id": "q5",
@@ -2069,7 +2386,26 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "比较死亡窗口与通电时间",
-      "modelAnswer": "危险电压直到01:11才恢复，晚于00:54—01:03的死亡窗口。"
+      "modelAnswer": "危险电压直到01:11才恢复，晚于00:54—01:03的死亡窗口。",
+      "section": "2010死亡",
+      "evidenceChoices": [
+        {
+          "id": "death",
+          "label": "死亡窗口最晚01:03"
+        },
+        {
+          "id": "power",
+          "label": "危险电压01:11恢复"
+        },
+        {
+          "id": "injury",
+          "label": "右手存在电击损伤"
+        }
+      ],
+      "need": [
+        "death",
+        "power"
+      ]
     },
     {
       "id": "q6",
@@ -2091,7 +2427,27 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "说明原因与偏差",
-      "modelAnswer": "台风断网造成自动校时失败，控制器慢11分钟。"
+      "modelAnswer": "台风断网造成自动校时失败，控制器慢11分钟。",
+      "section": "时间线与责任",
+      "evidenceChoices": [
+        {
+          "id": "ntp",
+          "label": "00:00 NTP同步失败"
+        },
+        {
+          "id": "offset",
+          "label": "门禁控制器固定偏差 -11:00"
+        },
+        {
+          "id": "corrected",
+          "label": "00:53校正为01:04"
+        }
+      ],
+      "need": [
+        "ntp",
+        "offset",
+        "corrected"
+      ]
     },
     {
       "id": "q7",
@@ -2102,7 +2458,26 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "输入人物姓名",
-      "modelAnswer": "陆沉。"
+      "modelAnswer": "陆沉。",
+      "section": "时间线与责任",
+      "evidenceChoices": [
+        {
+          "id": "gate",
+          "label": "01:04校正后的旧塔门禁"
+        },
+        {
+          "id": "luchenGap",
+          "label": "陆沉00:42后无台内操作记录"
+        },
+        {
+          "id": "photo",
+          "label": "陈屿00:58照片仅拍到灯光"
+        }
+      ],
+      "need": [
+        "gate",
+        "luchenGap"
+      ]
     },
     {
       "id": "q8",
@@ -2113,7 +2488,31 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "输入人物姓名",
-      "modelAnswer": "陆沉。"
+      "modelAnswer": "陆沉。",
+      "section": "时间线与责任",
+      "evidenceChoices": [
+        {
+          "id": "mechanism",
+          "label": "机械性窒息为直接死因"
+        },
+        {
+          "id": "gate",
+          "label": "01:04门禁校正记录"
+        },
+        {
+          "id": "luchenGap",
+          "label": "陆沉00:42后的时间空白"
+        },
+        {
+          "id": "coat",
+          "label": "员工纪念雨衣"
+        }
+      ],
+      "need": [
+        "mechanism",
+        "gate",
+        "luchenGap"
+      ]
     },
     {
       "id": "q9",
@@ -2132,7 +2531,46 @@ window.ZERO_DATA = {
         ]
       ],
       "placeholder": "用一句话说明你的判断",
-      "modelAnswer": "不等于。他们分别在保护隐私或隐瞒其他错误，必须逐条核验。"
+      "modelAnswer": "不等于。他们分别在保护隐私或隐瞒其他错误，必须逐条核验。",
+      "section": "公开边界",
+      "evidenceChoices": [
+        {
+          "id": "qinyue",
+          "label": "秦悦：热线原始登记复核",
+          "requiresSide": "qinyue"
+        },
+        {
+          "id": "hewen",
+          "label": "何闻：出租车计价小票复核",
+          "requiresSide": "hewen"
+        },
+        {
+          "id": "suman",
+          "label": "苏曼：新闻稿版本来源核验",
+          "requiresSide": "suman"
+        },
+        {
+          "id": "jiheng",
+          "label": "季衡：旧塔检修责任复核",
+          "requiresSide": "jiheng"
+        },
+        {
+          "id": "liangqi",
+          "label": "梁启：2003封存流程复核",
+          "requiresSide": "liangqi"
+        },
+        {
+          "id": "chenyu",
+          "label": "陈屿：摄影原片与相机时钟核验",
+          "requiresSide": "chenyu"
+        },
+        {
+          "id": "luchen",
+          "label": "陆沉：节目制作日志复核",
+          "requiresSide": "luchen"
+        }
+      ],
+      "minEvidence": 2
     }
   ],
   "searchAliases": {
@@ -2383,9 +2821,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "热线纸本：00:17记录曾短暂出现“Q.C.”及117线路。",
-        "旧人事附件：秦悦紧急联系人栏曾登记弟弟秦川。"
-      ]
+        {
+          "id": "hotline",
+          "source": "热线纸本原件",
+          "text": "00:17记录曾短暂出现“Q.C.”及117线路。"
+        },
+        {
+          "id": "family",
+          "source": "旧人事紧急联系人附件",
+          "text": "秦悦的紧急联系人栏曾登记弟弟秦川。"
+        },
+        {
+          "id": "shift",
+          "source": "当晚排班表",
+          "text": "秦悦当晚确实在热线岗位，排班时间覆盖整期节目。"
+        }
+      ],
+      "needDocs": [
+        "hotline",
+        "family"
+      ],
+      "memory": "她说弟弟名字时停了很久。不是害怕你知道，而是害怕这个名字一旦重新进入档案，就再也回不到普通人的生活。"
     },
     {
       "id": "hewen",
@@ -2404,9 +2860,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "计价器底联：00:34上客，旧塔山路方向。",
-        "交通稽查旧记录：何闻当月没有夜间营运许可。"
-      ]
+        {
+          "id": "meter",
+          "source": "计价器底联",
+          "text": "00:34上客，目的地方向记录为旧塔山路。"
+        },
+        {
+          "id": "permit",
+          "source": "交通稽查旧记录",
+          "text": "何闻当月没有夜间营运许可。"
+        },
+        {
+          "id": "weather",
+          "source": "气象站雨量表",
+          "text": "00:20—01:20城区持续强降雨。"
+        }
+      ],
+      "needDocs": [
+        "meter",
+        "permit"
+      ],
+      "memory": "何闻一直说自己“只是拉了一趟客”。对一个靠夜班养家的人来说，一张罚单足够让他撒谎，却不够让他知道塔里发生了什么。"
     },
     {
       "id": "suman",
@@ -2425,9 +2899,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "V1草稿保留23:41风险报告。",
-        "CMS日志：修改账号为公共编辑账号，主编批示“删事故前风险信息”。"
-      ]
+        {
+          "id": "draft",
+          "source": "V1采访草稿",
+          "text": "保留23:41风险报告与23:47广播警告。"
+        },
+        {
+          "id": "cms",
+          "source": "CMS主编批示",
+          "text": "公共编辑账号下留下“删事故前风险信息”的批示。"
+        },
+        {
+          "id": "alumni",
+          "source": "大学校友册",
+          "text": "苏曼与江岚同届新闻专业毕业。"
+        }
+      ],
+      "needDocs": [
+        "draft",
+        "cms"
+      ],
+      "memory": "苏曼保存了那份最早的稿子十六年。纸张已经发黄，折痕却在同一个地方——像她每次想扔掉，又重新摊开的那一道线。"
     },
     {
       "id": "jiheng",
@@ -2445,9 +2937,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "2010检修单存在缺项签字。",
-        "T7维护口2008封闭照片与2010复核照片的水泥裂纹位置一致。"
-      ]
+        {
+          "id": "repair",
+          "source": "2010检修单",
+          "text": "季衡负责的检修记录存在缺项签字。"
+        },
+        {
+          "id": "seal",
+          "source": "2008/2010封层照片对照",
+          "text": "水泥裂纹位置连续，维护口没有重新开启。"
+        },
+        {
+          "id": "expense",
+          "source": "旧设备报销单",
+          "text": "季衡曾报销过T7电缆标签和绝缘手套。"
+        }
+      ],
+      "needDocs": [
+        "repair",
+        "seal"
+      ],
+      "memory": "季衡怕的是旧塔再出事故，也怕所有人最后只记得签字栏里他的名字。机器会老，人也会。责任却不能因为害怕就被改成另一件事。"
     },
     {
       "id": "liangqi",
@@ -2468,9 +2978,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "2003封存流程签批页有梁启签名。",
-        "2010关键时段另有退休干部会议签到和照片时间戳。"
-      ]
+        {
+          "id": "approval",
+          "source": "2003封存流程签批页",
+          "text": "梁启在事故信息压制和封存流程上留下签名。"
+        },
+        {
+          "id": "meeting",
+          "source": "2010退休干部会议材料",
+          "text": "案发关键时段梁启在另一地点签到，照片时间戳可独立核验。"
+        },
+        {
+          "id": "speech",
+          "source": "2009周年庆致辞",
+          "text": "梁启曾在周年庆公开称“安全播出是第一责任”。"
+        }
+      ],
+      "needDocs": [
+        "approval",
+        "meeting"
+      ],
+      "memory": "旧罪是真的，新案的不在场也是真的。最难的不是找到一个坏人，而是允许两件彼此不方便的事实同时成立。"
     },
     {
       "id": "chenyu",
@@ -2493,9 +3021,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "原片EXIF时间与此前电视整点照片可相互校验。",
-        "旧塔照片只拍到灯光和雨幕，没有清晰人物。"
-      ]
+        {
+          "id": "exif",
+          "source": "原片EXIF与电视整点照片",
+          "text": "相机时间可与独立电视整点画面互相校验。"
+        },
+        {
+          "id": "visibility",
+          "source": "旧塔雨夜原片",
+          "text": "画面只拍到灯光和雨幕，没有可辨认的人脸或车牌。"
+        },
+        {
+          "id": "license",
+          "source": "摄影工作室营业执照",
+          "text": "陈屿的工作室距离旧塔山路约1.8公里。"
+        }
+      ],
+      "needDocs": [
+        "exif",
+        "visibility"
+      ],
+      "memory": "“人会躲雨，灯不会。”陈屿重复这句话时，像是在替自己的照片道歉。照片确实诚实，只是诚实从不等于全知。"
     },
     {
       "id": "luchen",
@@ -2518,9 +3064,27 @@ window.ZERO_DATA = {
         ]
       ],
       "documents": [
-        "论坛管理记录：被删内容包含江岚住址和手机号。",
-        "制作日志：陆沉00:42后没有新的台内操作记录。"
-      ]
+        {
+          "id": "moderation",
+          "source": "论坛管理记录",
+          "text": "被删内容包含江岚住址与手机号，删除行为有明确隐私保护理由。"
+        },
+        {
+          "id": "production",
+          "source": "节目制作日志",
+          "text": "陆沉00:42后没有新的台内操作记录，时间空白仍需另行解释。"
+        },
+        {
+          "id": "colleague",
+          "source": "同事聊天备份",
+          "text": "陆沉曾提醒江岚“不要一个人去旧塔”。"
+        }
+      ],
+      "needDocs": [
+        "moderation",
+        "production"
+      ],
+      "memory": "一个人可以真心想保护另一个人，也可以在后来做出无法被原谅的事。档案最残酷的地方，是它不允许你用前一件好事抵消后一件坏事。"
     }
   ],
   "discoveries": {
@@ -2600,12 +3164,25 @@ window.ZERO_DATA = {
       ],
       "label": "调查请求箱",
       "blurb": "人物档案里有一些需要双来源核验的补充请求。"
+    },
+    "forum": {
+      "stage": 0,
+      "aliases": [
+        "论坛",
+        "生活论坛",
+        "临江论坛",
+        "听众留言",
+        "本地论坛",
+        "夜班听众"
+      ],
+      "label": "临江生活论坛旧缓存",
+      "blurb": "搜索快照里还能看到一个早已改版的本地论坛入口。它并没有被收进档案桌面的收藏夹。"
     }
   },
   "endingCopy": {
-    "resolved": "那47秒终于不再只是波形上的一块空白。它里面有秦川、T7，也有十六年前那句没有被认真听完的警告。江岚追到旧塔，不是因为她喜欢危险，而是因为她相信：被剪掉的声音，也应该有机会回到原来的句子里。",
-    "full": "你选择完整公开。档案没有再替任何人删去名字，事实被照原样放到灯下；可灯太亮时，连与定罪无关的伤口也会一并暴露。",
-    "edit": "你选择最小化无关身份。证据链完整提交，私人生活退回阴影里。不是为了让真相变轻，而是为了让它只压在真正该承担的人身上。",
-    "best": "江岚的草案最后一页只有一句很轻的话：“别替事实加戏，也别替人删掉事实。”重播结束后，FM93.7安静了七秒。雨声从窗外进来，像很多年前那通电话终于有人听完。"
+    "resolved": "四十七秒终于不再是一段文件长度。它有了声音、时间和来处。更重要的是，你已经知道哪些事实必须留下，哪些隐私不该被当成真相的装饰。",
+    "full": "你把整份档案推向公开频道。真相没有再被剪短，但一些与责任无关的人生也被重新暴露在灯下。",
+    "edit": "你保留能够证明责任的每一条事实，同时遮去与案件无关的住址、旧错误和私人关系。完整，不等于毫无边界。",
+    "best": "片头灯亮起以后，节目先安静了七秒。没有煽情旁白，也没有把谁重新做成猎奇故事。随后，江岚没能播完的那四十七秒完整响起。"
   }
 };
