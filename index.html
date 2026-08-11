@@ -4,27 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17130f">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="《零点来电》原创现实悬疑网页侦探解谜：从两份相差47秒的广播备份开始，交叉核验旧网页、人物、时间线与声音档案。">
 <title>零点来电｜被剪掉的47秒</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3.0.0">
+<link rel="stylesheet" href="assets/css/upgrade.css?v=3.0.0">
 </head>
 <body>
+<a class="skip-link" href="#view">跳到调查内容</a>
 <div id="boot" class="boot">
-  <div class="boot-bg"><img src="assets/images/hero.jpg" alt="雨夜中的临江广播档案楼实景"></div>
-  <div class="boot-card">
-    <div class="boot-kicker">临江广播旧媒体数字化项目 · 夜间档案副本 · V2.3</div>
-    <h1>零点来电</h1>
+  <div class="boot-bg"><img src="assets/images/hero.jpg" alt="雨夜中的临江广播档案楼" loading="eager" decoding="async"></div>
+  <div class="boot-card" aria-labelledby="caseTitle">
+    <div class="boot-filetab">夜班移交件 / 未登记硬盘 / 2010-08-21</div>
+    <div class="boot-kicker">临江广播旧媒体数字化项目 · 夜间档案副本 · V3.0</div>
+    <h1 id="caseTitle">零点来电</h1>
     <p class="boot-line">有些声音不是消失了。只是有人替它按下了停止。</p>
     <p class="boot-copy">2010年8月21日，《零点来电》主持人江岚死在旧广播中继塔。十六年后，你在一块没有入库编号的硬盘里发现两份同一晚的节目备份——它们相差47秒。雨水敲着档案室的窗，像有人还在等那句话被重新听见。</p>
+    <div class="boot-meta" aria-label="案件移交信息"><span>案件：LJ-2010-0821</span><span>介质：旧硬盘 / 磁带副本</span><span>状态：交叉校验未完成</span></div>
     <div class="boot-actions">
       <button data-act="new" class="boot-primary">开始修复</button>
       <button data-act="continue">继续调查</button>
       <button data-act="reset" class="ghost">重置案件</button>
     </div>
-    <p class="small">建议佩戴耳机；所有关键声音均提供文字/波形兜底。游戏不依赖真实邮箱、外部API或第三方脚本。</p>
+    <p class="small">建议佩戴耳机；所有关键声音均提供文字/波形兜底。网页为本地静态档案，不依赖真实邮箱、外部API或第三方脚本。</p>
   </div>
 </div>
-
-<div id="game" class="game hidden">
+<div id="game" class="game hidden" data-build="3.0.0">
 <header class="topbar">
   <div class="brand"><strong>临江广播档案室 · 夜班恢复台</strong><span id="clock">--</span><span id="resourceStatus" class="resource-ok">本地档案资源 · 待自检</span></div>
   <nav class="topnav" aria-label="调查工具">
@@ -38,23 +43,23 @@
   <div class="header-actions">
     <button id="portalBtn" aria-expanded="false">旧链接</button>
     <button id="hintBtn">提示</button>
-    <button id="soundBtn">雨夜环境</button>
+    <button id="soundBtn">声音：关闭</button>
     <button id="saveBtn">导出</button>
     <button id="importBtn">导入</button>
     <input id="importFile" type="file" accept="application/json" class="hidden">
   </div>
 </header>
-<div class="progress"><span id="stageText"></span><div><i id="progressBar"></i></div><span id="solveText"></span></div>
+<div class="progress" aria-label="案件进度"><span id="stageText"></span><div aria-hidden="true"><i id="progressBar"></i></div><span id="solveText"></span></div>
 <aside id="apps" class="app-dock collapsed" aria-label="已发现的旧网页入口"></aside>
-<main><section id="view" class="view"></section></main>
-<footer>《零点来电》 V2.3 · 所有角色与事件均为虚构 · 本地静态网页游戏</footer>
+<main id="caseMain"><section id="view" class="view" tabindex="-1"></section></main>
+<footer>《零点来电》 V3.0 · 所有角色与事件均为虚构 · 本地静态网页游戏</footer>
 </div>
-
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><button class="close" aria-label="关闭">×</button><div id="modalBody"></div></div></div>
-<audio id="amb" loop src="assets/audio/rain_loop.wav"></audio>
-<audio id="sceneAudio" loop></audio>
-<audio id="finalAudio" src="assets/audio/final_47s.wav"></audio>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" aria-label="关闭">×</button><div id="modalBody"></div></div></div>
+<audio id="amb" loop preload="none" src="assets/audio/rain_loop.wav"></audio>
+<audio id="sceneAudio" loop preload="none"></audio>
+<audio id="finalAudio" preload="none" src="assets/audio/final_47s.wav"></audio>
+<script src="data.js?v=3.0.0"></script>
+<script src="assets/js/v3-upgrade.js?v=3.0.0"></script>
+<script src="app.js?v=3.0.0"></script>
 </body>
 </html>
